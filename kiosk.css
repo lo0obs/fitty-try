@@ -15,3 +15,5 @@ body.kiosk .statusbar > *, body.kiosk .m-sb > *, body.kiosk .sb-time, body.kiosk
 /* 상태바 아래에서 시작하는 창: 가짜 상태바 자리를 창 위로 밀어 올림 */
 body.kiosk.under .view.active { justify-content: flex-start !important; }
 body.kiosk.under .device-wrap { margin-top: calc(-1 * var(--up)) !important; }
+/* 루틴 카드는 kiosk.js 가 직접 넘김 */
+body.kiosk .w-car, body.kiosk .w-car * { touch-action: pan-y; }

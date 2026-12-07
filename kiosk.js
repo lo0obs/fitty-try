@@ -50,10 +50,51 @@
     }
     return false;
   };
+  // 루틴 카드 넘기기: 아이폰의 가로 스크롤에 맡기지 않고 손가락을 직접 따라감
+  let drag = null;
+  const carAt = (t) => {
+    const car = document.querySelector('#viewWorkout.active .w-car');
+    const sc = car && car.closest('.screen');
+    if (!car || sc.matches('.w-introing, .w-running')) return null;
+    const r = car.getBoundingClientRect(), card = car.querySelector('.w-card');
+    const c = card && card.getBoundingClientRect();
+    return c && t.clientY >= c.top && t.clientY <= c.bottom && t.clientX >= r.left && t.clientX <= r.right ? car : null;
+  };
+  addEventListener('touchstart', (e) => {
+    const t = e.touches[0], car = e.touches.length === 1 ? carAt(t) : null;
+    drag = car && car.querySelectorAll('.w-card').length > 1 ? { car, x: t.clientX, y: t.clientY, left: car.scrollLeft, on: false, dx: 0 } : null;
+  }, { capture: true, passive: true });
+  addEventListener('touchmove', (e) => {
+    if (!drag) return;
+    const dx = e.touches[0].clientX - drag.x, dy = e.touches[0].clientY - drag.y;
+    if (!drag.on) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { drag = null; return; } // 세로 스크롤
+      if (Math.abs(dx) < 8) return;
+      drag.on = true;
+      drag.car.style.scrollSnapType = 'none';
+    }
+    if (e.cancelable) e.preventDefault();
+    drag.dx = dx;
+    drag.car.scrollLeft = drag.left - dx / (parseFloat(document.documentElement.style.getPropertyValue('--k')) || 1);
+  }, { capture: true, passive: false });
+  const drop = () => {
+    const d = drag;
+    drag = null;
+    if (!d || !d.on) return;
+    const cards = d.car.querySelectorAll('.w-card'), w = cards[1].offsetLeft - cards[0].offsetLeft;
+    let i = Math.round(d.left / w);
+    if (Math.abs(d.dx) > 40) i += d.dx < 0 ? 1 : -1;
+    i = Math.max(0, Math.min(cards.length - 1, i));
+    d.car.scrollTo({ left: i * w, behavior: 'smooth' });
+    setTimeout(() => { d.car.style.scrollSnapType = ''; }, 500);
+  };
+  addEventListener('touchend', drop, { capture: true, passive: true });
+  addEventListener('touchcancel', drop, { capture: true, passive: true });
+
   let from = null;
   addEventListener('touchstart', (e) => {
     const t = e.touches[0];
-    from = e.touches.length === 1 && (t.clientX < 64 || !sideways(e.target)) ? [t.clientX, t.clientY] : null;
+    from = e.touches.length === 1 && !carAt(t) && (t.clientX < 64 || !sideways(e.target)) ? [t.clientX, t.clientY] : null;
   }, { capture: true, passive: true });
   // 손을 떼기 전에 바로 반응 (아이폰이 스크롤로 가져가며 터치를 취소해도 놓치지 않게)
   addEventListener('touchmove', (e) => {
