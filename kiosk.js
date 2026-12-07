@@ -18,7 +18,25 @@
 
   const IDLE = (parseFloat(new URLSearchParams(location.search).get('idle')) || 60) * 1000;
   let timer = 0;
-  const reset = () => { history.replaceState(null, '', location.pathname + location.search); location.reload(); };
+  // 처음 화면으로: 어둡게 덮은 뒤 새로고침하고, 새 화면은 어둠에서 서서히 나타남
+  const veil = document.createElement('div');
+  veil.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:#101010;pointer-events:none;opacity:0;transition:opacity .5s ease';
+  document.body.appendChild(veil);
+  try {
+    if (sessionStorage.getItem('fittyReset')) {
+      sessionStorage.removeItem('fittyReset');
+      veil.style.transition = 'none'; veil.style.opacity = 1;
+      setTimeout(() => { veil.style.transition = 'opacity .6s ease'; veil.style.opacity = 0; }, 700);
+    }
+  } catch (_) {}
+  const reset = () => {
+    veil.style.opacity = 1;
+    setTimeout(() => {
+      try { sessionStorage.setItem('fittyReset', '1'); } catch (_) {}
+      history.replaceState(null, '', location.pathname + location.search);
+      location.reload();
+    }, 550);
+  };
   const touched = () => { clearTimeout(timer); timer = setTimeout(reset, IDLE); }; // 한 번도 안 만졌으면 새로고침하지 않음
   ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'wheel', 'keydown'].forEach((t) => addEventListener(t, touched, { capture: true, passive: true }));
   document.addEventListener('scroll', () => { if (timer) touched(); }, { capture: true, passive: true });
