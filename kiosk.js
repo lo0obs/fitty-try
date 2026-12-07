@@ -61,33 +61,53 @@
     const under = document.elementFromPoint(t.clientX, t.clientY);
     return c && t.clientY >= c.top && t.clientX >= r.left && t.clientX <= r.right && !(under && under.closest('.tabbar')) ? car : null;
   };
+  // 손가락은 화면 주사율에 맞춰 한 번씩만 반영하고, 놓으면 밀던 속도를 이어받아 부드럽게 멈춤
+  let anim = 0, frame = 0;
+  const busy = (car, on) => car.closest('.screen').classList.toggle('dragging', on);
   addEventListener('touchstart', (e) => {
     const t = e.touches[0], car = e.touches.length === 1 ? carAt(t) : null;
-    drag = car && car.querySelectorAll('.w-card').length > 1 ? { car, x: t.clientX, y: t.clientY, left: car.scrollLeft, on: false, dx: 0 } : null;
+    if (!car || car.querySelectorAll('.w-card').length < 2) { drag = null; return; }
+    cancelAnimationFrame(anim); // 움직이는 중에 다시 잡으면 그 자리부터
+    drag = { car, x: t.clientX, y: t.clientY, left: car.scrollLeft, to: car.scrollLeft, on: false, v: 0, lx: t.clientX, lt: e.timeStamp };
   }, { capture: true, passive: true });
   addEventListener('touchmove', (e) => {
     if (!drag) return;
-    const dx = e.touches[0].clientX - drag.x, dy = e.touches[0].clientY - drag.y;
+    const t = e.touches[0], dx = t.clientX - drag.x, dy = t.clientY - drag.y;
     if (!drag.on) {
       if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { drag = null; return; } // 세로 스크롤
-      if (Math.abs(dx) < 8) return;
+      if (Math.abs(dx) < 6) return;
       drag.on = true;
-      drag.car.style.scrollSnapType = 'none';
+      drag.x = t.clientX; // 인식에 쓴 6px 만큼 튀지 않게
+      busy(drag.car, true);
     }
     if (e.cancelable) e.preventDefault();
-    drag.dx = dx;
-    drag.car.scrollLeft = drag.left - dx / (parseFloat(document.documentElement.style.getPropertyValue('--k')) || 1);
+    const dt = Math.max(1, e.timeStamp - drag.lt);
+    drag.v = drag.v * .4 + ((t.clientX - drag.lx) / dt) * .6; // px/ms
+    drag.lx = t.clientX; drag.lt = e.timeStamp;
+    const max = drag.car.scrollWidth - drag.car.clientWidth;
+    drag.to = Math.max(0, Math.min(max, drag.left - (t.clientX - drag.x)));
+    if (!frame) frame = requestAnimationFrame(() => { frame = 0; if (drag) drag.car.scrollLeft = drag.to; });
   }, { capture: true, passive: false });
   const drop = () => {
     const d = drag;
     drag = null;
-    if (!d || !d.on) return;
+    if (!d || !d.on) { if (d) d.car.scrollLeft = d.car.scrollLeft; return; }
+    cancelAnimationFrame(frame); frame = 0;
     const cards = d.car.querySelectorAll('.w-card'), w = cards[1].offsetLeft - cards[0].offsetLeft;
-    let i = Math.round(d.left / w);
-    if (Math.abs(d.dx) > 40) i += d.dx < 0 ? 1 : -1;
+    const start = Math.round(d.left / w), moved = d.to - d.left;
+    let i = Math.round(d.to / w);
+    if (Math.abs(d.v) > .25) i = start + (d.v < 0 ? 1 : -1);       // 휙 넘기기
+    else if (Math.abs(moved) > w * .2) i = start + Math.sign(moved); // 천천히 20% 이상
     i = Math.max(0, Math.min(cards.length - 1, i));
-    d.car.scrollTo({ left: i * w, behavior: 'smooth' });
-    setTimeout(() => { d.car.style.scrollSnapType = ''; }, 500);
+    const from = d.to, goal = Math.min(i * w, d.car.scrollWidth - d.car.clientWidth), dist = goal - from;
+    const ms = Math.max(280, Math.min(520, Math.abs(dist) / Math.max(.6, Math.abs(d.v)) * 2));
+    const t0 = performance.now();
+    const step = (now) => {
+      const k = Math.min(1, Math.max(0, (now - t0) / ms));
+      d.car.scrollLeft = from + dist * (1 - Math.pow(1 - k, 3));
+      if (k < 1) anim = requestAnimationFrame(step); else busy(d.car, false);
+    };
+    anim = requestAnimationFrame(step);
   };
   addEventListener('touchend', drop, { capture: true, passive: true });
   addEventListener('touchcancel', drop, { capture: true, passive: true });

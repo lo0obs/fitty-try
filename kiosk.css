@@ -17,3 +17,8 @@ body.kiosk.under .view.active { justify-content: flex-start !important; }
 body.kiosk.under .device-wrap { margin-top: calc(-1 * var(--up)) !important; }
 /* 루틴 카드는 kiosk.js 가 직접 넘김 */
 body.kiosk .w-car, body.kiosk .w-car * { touch-action: pan-y; }
+/* 넘기는 동안 부드럽게: 스냅·높이 지연 없이 손가락을 그대로 따라가고, 무거운 장식 움직임은 잠깐 멈춤 */
+body.kiosk .w-car { scroll-snap-type: none !important; scroll-behavior: auto !important; }
+body.kiosk .w-lists { transition: none !important; }
+body.kiosk .w-track, body.kiosk .w-card { will-change: transform; }
+body.kiosk .dragging .w-cglow > i, body.kiosk .dragging .w-start, body.kiosk .dragging .w-card::after, body.kiosk .dragging .w-card * { animation-play-state: paused !important; }
