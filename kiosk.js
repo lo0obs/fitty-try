@@ -29,7 +29,8 @@
     home();
   }, true);
 
-  // 아이폰처럼: 왼쪽 가장자리에서 오른쪽으로 밀면 이전 화면 (지금 보이는 화면의 뒤로 버튼을 누름)
+  // 아이폰처럼: 오른쪽으로 밀면 이전 화면 (지금 보이는 화면의 뒤로 버튼을 누름)
+  // 왼쪽 가장자리(64) 어디서든, 그 밖에서는 가로로 미는 것이 없는 곳에서
   const BACK = '#btnBack, .nav-back, [data-wback], [data-lback], [data-act="back"], [data-act="run-exit"]';
   const goBack = () => {
     const btn = [...document.querySelectorAll('.view.active ' + BACK.split(', ').join(', .view.active '))].reverse().find((el) => {
@@ -39,22 +40,30 @@
       return !!top && (top === el || el.contains(top));
     });
     if (btn) btn.click();
+    else if (document.body.dataset.tab === 'capture' && typeof S !== 'undefined' && S && S.phase === 'guide') home(); // 촬영 안내에서는 홈으로
     return !!btn;
+  };
+  const sideways = (el) => {
+    if (el.closest('.ld-model, .v-strip, .v-timeline, input[type="range"]')) return true;
+    for (; el && el !== document.body; el = el.parentElement) {
+      if (el.scrollWidth > el.clientWidth + 8 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true;
+    }
+    return false;
   };
   let from = null;
   addEventListener('touchstart', (e) => {
     const t = e.touches[0];
-    from = e.touches.length === 1 && t.clientX < 32 ? [t.clientX, t.clientY] : null;
+    from = e.touches.length === 1 && (t.clientX < 64 || !sideways(e.target)) ? [t.clientX, t.clientY] : null;
   }, { capture: true, passive: true });
-  addEventListener('touchmove', (e) => { // 가장자리에서 시작한 가로 밀기는 화면 스크롤로 넘기지 않음
-    if (from && Math.abs(e.touches[0].clientX - from[0]) > Math.abs(e.touches[0].clientY - from[1]) && e.cancelable) e.preventDefault();
-  }, { capture: true, passive: false });
-  addEventListener('touchend', (e) => {
+  // 손을 떼기 전에 바로 반응 (아이폰이 스크롤로 가져가며 터치를 취소해도 놓치지 않게)
+  addEventListener('touchmove', (e) => {
     if (!from) return;
-    const t = e.changedTouches[0], dx = t.clientX - from[0], dy = t.clientY - from[1];
-    from = null;
-    if (dx > 70 && Math.abs(dy) < dx * .7 && goBack() && e.cancelable) e.preventDefault();
+    const dx = e.touches[0].clientX - from[0], dy = Math.abs(e.touches[0].clientY - from[1]);
+    if (dy > 24 && dy > dx) { from = null; return; } // 세로 스크롤
+    if (dx > 8 && e.cancelable) e.preventDefault();
+    if (dx > 60 && dy < dx * .8) { from = null; goBack(); }
   }, { capture: true, passive: false });
+  addEventListener('touchend', () => { from = null; }, { capture: true, passive: true });
 
   document.addEventListener('contextmenu', (e) => e.preventDefault());
   document.addEventListener('gesturestart', (e) => e.preventDefault()); // 두 손가락 확대 막기
