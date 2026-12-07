@@ -622,7 +622,7 @@
 
 /* 홈: 하단 탭바 바로 위 수업날 알림 — 말풍선 토스트 (보라, 외곽선 없음) */
 .m-toast {
-  position: absolute; left: 50%; translate: -50% 0; bottom: 104px; z-index: 6; height: 44px; padding: 0 14px 0 16px; border-radius: 14px;
+  position: absolute; left: 50%; translate: -50% 0; bottom: 104px; z-index: 6; height: 44px; padding: 0 10px 0 16px; border-radius: 14px;
   display: flex; align-items: center; gap: 12px; white-space: nowrap;
   background: #7570fd; box-shadow: 0 8px 22px rgba(0, 0, 0, .4);
   color: #fff; font-size: 13.5px; font-weight: 600; letter-spacing: -.3px;
