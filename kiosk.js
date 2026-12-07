@@ -1,14 +1,22 @@
 /* 관객 체험용: 화면 크기 맞춤 · 1분 동안 터치가 없으면 처음 화면으로 · 촬영 안내에서 뒤로 = 홈 */
 (() => {
-  // 아이폰 홈 화면 앱: 앱 창이 상태바 아래(844 - 47)에서 시작해 화면 끝까지.
-  // 디자인(390×844)의 맨 위 47은 가짜 상태바 자리라 그만큼 위로 올리면 1:1 로 꼭 맞음
+  // 아이폰 홈 화면 앱: 상태바(노치) 뒤까지 화면을 채움(black-translucent). 디자인 390×844 가 1:1 로 맞음.
+  // · 창이 844보다 짧게 잡히면 아래가 잘리지 않게 디자인 높이를 줄임 (--h)
+  // · 예전에 추가한 아이콘(상태바 아래에서 시작, 위쪽 안전영역 0)은 전처럼 47 위로 올림
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:env(safe-area-inset-top);visibility:hidden';
+  document.body.appendChild(probe);
   const fitK = () => {
-    const w = innerWidth / 390, under = !!navigator.standalone && innerHeight / w > 760 && innerHeight / w < 835;
-    const k = under ? w : Math.min(w, innerHeight / 844);
+    const w = innerWidth / 390, ratio = innerHeight / w;
+    const phone = !!navigator.standalone && ratio > 760 && ratio < 870;
+    const under = phone && ratio < 835 && probe.offsetHeight < 20;
+    const k = phone ? w : Math.min(w, innerHeight / 844);
     const st = document.documentElement.style;
     st.setProperty('--k', k.toFixed(4));
+    st.setProperty('--h', `${phone && !under ? Math.round(Math.min(844, ratio)) : 844}px`);
     st.setProperty('--up', under ? `${Math.round(844 * k - innerHeight)}px` : '0px');
     document.body.classList.toggle('under', under);
+    document.body.classList.toggle('phone', phone && !under);
   };
   addEventListener('resize', fitK);
   fitK();
@@ -79,6 +87,8 @@
     const under = document.elementFromPoint(t.clientX, t.clientY);
     return c && t.clientY >= c.top && t.clientX >= r.left && t.clientX <= r.right && !(under && under.closest('.tabbar')) ? car : null;
   };
+  // 밀기 방향: 10px 넘게 움직인 뒤에 정하고, 확실히 가로일 때만 'x' (조금이라도 애매하면 세로 스크롤에 양보)
+  const axis = (dx, dy) => Math.hypot(dx, dy) < 10 ? '' : Math.abs(dx) > Math.abs(dy) * 1.6 ? 'x' : 'y';
   // 손가락은 화면 주사율에 맞춰 한 번씩만 반영하고, 놓으면 밀던 속도를 이어받아 부드럽게 멈춤
   let anim = 0, frame = 0;
   const busy = (car, on) => car.closest('.screen').classList.toggle('dragging', on);
@@ -92,10 +102,11 @@
     if (!drag) return;
     const t = e.touches[0], dx = t.clientX - drag.x, dy = t.clientY - drag.y;
     if (!drag.on) {
-      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { drag = null; return; } // 세로 스크롤
-      if (Math.abs(dx) < 6) return;
+      const a = axis(dx, dy);
+      if (a === 'y') { drag = null; return; } // 세로 스크롤
+      if (!a) return;
       drag.on = true;
-      drag.x = t.clientX; // 인식에 쓴 6px 만큼 튀지 않게
+      drag.x = t.clientX; // 인식에 쓴 만큼 튀지 않게
       busy(drag.car, true);
     }
     if (e.cancelable) e.preventDefault();
@@ -130,18 +141,24 @@
   addEventListener('touchend', drop, { capture: true, passive: true });
   addEventListener('touchcancel', drop, { capture: true, passive: true });
 
-  let from = null;
+  let from = null, side = false;
   addEventListener('touchstart', (e) => {
     const t = e.touches[0];
     from = e.touches.length === 1 && !carAt(t) && (t.clientX < 64 || !sideways(e.target)) ? [t.clientX, t.clientY] : null;
+    side = false;
   }, { capture: true, passive: true });
   // 손을 떼기 전에 바로 반응 (아이폰이 스크롤로 가져가며 터치를 취소해도 놓치지 않게)
   addEventListener('touchmove', (e) => {
     if (!from) return;
-    const dx = e.touches[0].clientX - from[0], dy = Math.abs(e.touches[0].clientY - from[1]);
-    if (dy > 24 && dy > dx) { from = null; return; } // 세로 스크롤
-    if (dx > 8 && e.cancelable) e.preventDefault();
-    if (dx > 60 && dy < dx * .8) { from = null; goBack(); }
+    const dx = e.touches[0].clientX - from[0], dy = e.touches[0].clientY - from[1];
+    if (!side) {
+      const a = axis(dx, dy);
+      if (!a) return;
+      if (a === 'y' || dx < 0) { from = null; return; } // 세로 스크롤은 끝까지 건드리지 않음
+      side = true;
+    }
+    if (e.cancelable) e.preventDefault();
+    if (dx > 60) { from = null; goBack(); }
   }, { capture: true, passive: false });
   addEventListener('touchend', () => { from = null; }, { capture: true, passive: true });
 

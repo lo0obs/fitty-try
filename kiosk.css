@@ -7,8 +7,8 @@ body.kiosk .device > :not(.screen), body.kiosk .mphone > :not(.device-wrap) { di
 body.kiosk .view.active { position: fixed !important; inset: 0 !important; display: flex !important; flex-direction: column; align-items: center; justify-content: center; margin: 0 !important; padding: 0 !important; gap: 0 !important; overflow: hidden !important; }
 body.kiosk .main-stage { display: flex !important; align-items: center; justify-content: center; width: auto !important; height: auto !important; margin: 0 !important; padding: 0 !important; gap: 0 !important; overflow: visible !important; }
 body.kiosk .mphone.show { gap: 0 !important; animation: none !important; }
-body.kiosk .device-wrap { width: calc(390px * var(--k)) !important; height: calc(844px * var(--k)) !important; margin: 0 !important; flex: none; }
-body.kiosk .device { width: 390px !important; height: 844px !important; margin: 0 !important; padding: 0 !important; border-radius: 0 !important; background: #101010 !important; box-shadow: none !important; transform: scale(var(--k)) !important; transform-origin: 0 0 !important; }
+body.kiosk .device-wrap { width: calc(390px * var(--k)) !important; height: calc(var(--h, 844px) * var(--k)) !important; margin: 0 !important; flex: none; }
+body.kiosk .device { width: 390px !important; height: var(--h, 844px) !important; margin: 0 !important; padding: 0 !important; border-radius: 0 !important; background: #101010 !important; box-shadow: none !important; transform: scale(var(--k)) !important; transform-origin: 0 0 !important; }
 body.kiosk .screen { border-radius: 0 !important; }
 /* 시계·배터리는 실제 아이폰 것이 보이므로 가짜 상태바 글자만 숨김 (자리는 유지) */
 body.kiosk .statusbar > *, body.kiosk .m-sb > *, body.kiosk .sb-time, body.kiosk .sb-icons { visibility: hidden !important; }
@@ -22,3 +22,15 @@ body.kiosk .w-car { scroll-snap-type: none !important; scroll-behavior: auto !im
 body.kiosk .w-lists { transition: none !important; }
 body.kiosk .w-track, body.kiosk .w-card { will-change: transform; }
 body.kiosk .dragging .w-cglow > i, body.kiosk .dragging .w-start, body.kiosk .dragging .w-card::after, body.kiosk .dragging .w-card * { animation-play-state: paused !important; }
+/* 상태바 뒤까지: 창을 화면 전체 높이(100vh)로 늘려야 아이폰이 아래 47을 비우지 않음 */
+@media (display-mode: standalone) {
+  html { height: 100vh; min-height: calc(100% + env(safe-area-inset-top)); }
+  html, body.kiosk { position: static; }
+  body.kiosk { height: 100vh; }
+  body.kiosk .view.active { bottom: auto !important; height: 100vh !important; }
+}
+body.kiosk.phone .view.active { justify-content: flex-start !important; }
+/* 아래 버튼 뒤의 흐림 영역에서도 스크롤되게 (버튼만 눌림) */
+body.kiosk .dt-cta { pointer-events: none; }
+body.kiosk .dt-cta > * { pointer-events: auto; }
+body.kiosk.phone .device > .screen { top: 0 !important; bottom: auto !important; height: var(--h, 844px) !important; }
