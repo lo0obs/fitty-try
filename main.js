@@ -268,6 +268,7 @@
       </div>
       <div class="m-bottom-space"></div>
     </div>
+    <div class="m-toast" role="status"><span>오늘이 수업날이에요</span><button data-act="record">촬영<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     ${tabbar()}`;
   }
 
