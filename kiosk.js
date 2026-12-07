@@ -1,6 +1,13 @@
 /* 관객 체험용: 화면 크기 맞춤 · 1분 동안 터치가 없으면 처음 화면으로 · 촬영 안내에서 뒤로 = 홈 */
 (() => {
-  const fitK = () => document.documentElement.style.setProperty('--k', Math.min(innerWidth / 390, innerHeight / 844).toFixed(4));
+  // 홈 화면 앱(아이폰)은 innerHeight 가 상태바 높이만큼 작게 나옴(844 → 797) → 실제 화면 크기를 기준으로
+  const fitK = () => {
+    const full = navigator.standalone && innerHeight >= innerWidth;
+    const w = full ? Math.max(innerWidth, window.screen.width) : innerWidth, h = full ? Math.max(innerHeight, window.screen.height) : innerHeight;
+    const st = document.documentElement.style;
+    st.setProperty('--k', Math.min(w / 390, h / 844).toFixed(4));
+    st.setProperty('--kh', `${h}px`);
+  };
   addEventListener('resize', fitK);
   fitK();
 
