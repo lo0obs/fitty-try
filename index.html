@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>Fitty</title>
+  <link rel="preload" href="assets/fonts/PretendardVariable.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="stylesheet" href="styles.css?v=29" />
+  <link rel="stylesheet" href="main.css?v=10" />
+  <link rel="stylesheet" href="lesson.css?v=24" />
+  <link rel="stylesheet" href="home.css?v=50" />
+  <link rel="stylesheet" href="workout.css?v=35" />
+  <link rel="stylesheet" href="capture-watch.css?v=9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Fitty" />
+  <meta name="theme-color" content="#101010" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="kiosk.css?v=5480331d" />
+</head>
+<body data-tab="main" class="kiosk">
+  <!-- 좌측 상단 탭 (폰 화면 밖) -->
+  <header class="topbar">
+    <nav class="tabs" id="tabs">
+      <span class="tabs-ind" id="tabsInd"></span>
+      <button class="tab" data-tab="main">메인</button>
+      <button class="tab" data-tab="lesson">수업</button>
+      <button class="tab" data-tab="workout">운동</button>
+      <button class="tab" data-tab="capture">촬영</button>
+    </nav>
+    <div class="vswitch folded" id="vswitch">
+      <span class="vswitch-ind" id="vswitchInd"></span>
+      <button data-v="A">A 대시보드</button>
+      <button class="vold" data-v="B">B 점수·촬영버튼</button>
+      <button class="vold" data-v="C">C 몸 지도</button>
+      <button class="vold" data-v="D">D 벤토·뷰파인더</button>
+      <button class="vold" data-v="all">전체 비교</button>
+      <button class="vfold" id="vfold" title="지난 시안 B·C·D 펼치기/접기"><span>지난 시안</span><i>▸</i></button>
+    </div>
+  </header>
+
+  <!-- [메인] -->
+  <section class="view view-main" id="viewMain">
+    <div class="main-stage" id="mainStage"></div>
+  </section>
+
+  <!-- [수업] -->
+  <section class="view view-lesson" id="viewLesson">
+    <div class="main-stage lesson-stage" id="lessonStage"></div>
+  </section>
+
+  <!-- [운동] -->
+  <section class="view view-workout" id="viewWorkout">
+    <div class="main-stage lesson-stage" id="workoutStage"></div>
+  </section>
+
+  <!-- [촬영] -->
+  <main class="page view view-capture">
+    <div class="device-wrap" id="deviceWrap">
+      <div class="device" id="device">
+        <div class="screen" id="screen" data-phase="prep">
+
+          <!-- 운동 영상/이미지 -->
+          <div class="media-layer" id="media"></div>
+
+          <!-- 인식 중: 몸 윤곽 글로우 스캔 -->
+          <div class="scan" id="scan">
+            <div class="scan-fill"><div class="band"></div></div>
+            <div class="scan-edge-glow">
+              <div class="scan-edge"><div class="edge-band"></div></div>
+            </div>
+          </div>
+
+          <!-- 인식 완료 ~ 촬영 중: 몸 윤곽선이 움직임을 따라감 -->
+          <div class="trace" id="trace"></div>
+
+          <div class="shade-top"></div>
+          <div class="shade-bottom"></div>
+
+          <!-- 관절 트래킹 점 -->
+          <div class="joints" id="joints"></div>
+
+          <!-- 촬영 종료: 수업 기록 중 -->
+          <section class="end" id="end" aria-hidden="true">
+            <div class="end-shade"></div>
+            <img class="deco deco-a" src="assets/icon/arrow-a.svg" alt="" />
+            <img class="deco deco-b" src="assets/icon/arrow-b.svg" alt="" />
+            <img class="deco deco-c" src="assets/icon/arrow-c.svg" alt="" />
+            <img class="deco deco-d" src="assets/icon/arrow-d.svg" alt="" />
+            <div class="ring" id="ring">
+              <svg viewBox="0 0 265.447 265.447" width="265.447" height="265.447" aria-hidden="true">
+                <defs>
+                  <linearGradient id="ringGrad" x1="77.2" y1="322" x2="171.7" y2="-46" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#7271A3" />
+                    <stop offset="0.2837" stop-color="#3C3987" />
+                    <stop offset="1" stop-color="#8480F8" />
+                  </linearGradient>
+                </defs>
+                <circle class="ring-track" cx="132.7235" cy="132.7235" r="125.738" />
+                <circle class="ring-bar" id="ringBar" cx="132.7235" cy="132.7235" r="125.738" stroke="url(#ringGrad)" />
+              </svg>
+              <div class="ring-num" id="ringNum"><span class="n">0</span><span class="pct">%</span></div>
+              <div class="ring-label">
+                <span class="l-saving">수업 기록 중</span>
+                <span class="l-done">기록 완료</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 촬영 완료: 성공 체크 화면 -->
+          <section class="succ" id="succ" aria-label="촬영 완료">
+            <div class="succ-glow"></div>
+            <div class="succ-mark" aria-hidden="true">
+              <div class="succ-conf"><i style="--x:-168px;--y:-62px;--r:28deg;--k:0;width:11px;height:15px;background:#aeb5f9;border-radius:3px"></i><i style="--x:-146px;--y:-30px;--r:-20deg;--k:1;width:7px;height:3px;background:#6f69f5;border-radius:3px"></i><i style="--x:-96px;--y:-84px;--r:-22deg;--k:2;width:5px;height:13px;background:#3f3c78;border-radius:3px"></i><i style="--x:-92px;--y:18px;--r:0deg;--k:3;width:13px;height:13px;background:#dadffc;border-radius:50%"></i><i style="--x:-104px;--y:-38px;--r:30deg;--k:4;width:16px;height:11px;background:#8480f8;border-radius:3px"></i><i style="--x:-70px;--y:62px;--r:40deg;--k:5;width:6px;height:14px;background:#6f69f5;border-radius:3px"></i><i style="--x:-52px;--y:-96px;--r:20deg;--k:6;width:9px;height:9px;background:#8480f8;border-radius:3px"></i><i style="--x:58px;--y:-104px;--r:-35deg;--k:7;width:6px;height:12px;background:#aeb5f9;border-radius:3px"></i><i style="--x:104px;--y:-26px;--r:18deg;--k:8;width:16px;height:12px;background:#8480f8;border-radius:3px"></i><i style="--x:120px;--y:22px;--r:-48deg;--k:9;width:6px;height:14px;background:#6f69f5;border-radius:3px"></i><i style="--x:162px;--y:-56px;--r:16deg;--k:10;width:13px;height:10px;background:#aeb5f9;border-radius:3px"></i><i style="--x:96px;--y:60px;--r:28deg;--k:11;width:16px;height:11px;background:#8480f8;border-radius:3px"></i><i style="--x:110px;--y:88px;--r:-8deg;--k:12;width:17px;height:13px;background:#dadffc;border-radius:50%"></i><i style="--x:66px;--y:98px;--r:34deg;--k:13;width:8px;height:12px;background:#aeb5f9;border-radius:3px"></i><i style="--x:-134px;--y:60px;--r:0deg;--k:14;width:10px;height:10px;background:#4d4999;border-radius:3px"></i><i style="--x:148px;--y:52px;--r:-14deg;--k:15;width:8px;height:5px;background:#4d4999;border-radius:3px"></i></div>
+              <span class="succ-badge"><svg width="44" height="44" viewBox="0 0 24 24" fill="none"><path d="M5.5 12.5 10 17l8.5-9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </div>
+            <span class="succ-chip">촬영 완료</span>
+            <h2 class="succ-title">18회차 수업<br />기록을 마쳤어요</h2>
+            <button class="succ-ok" id="succOk">확인</button>
+          </section>
+
+          <!-- 촬영 안내: 메인 '수업 촬영' 카드에서 들어오면 먼저 보이는 페이지 -->
+          <section class="guide" id="guide" aria-label="촬영 안내">
+            <div class="g-glow"></div>
+            <h2 class="g-title">촬영 전에<br />이렇게 준비해 주세요</h2>
+            <div class="g-visual" aria-hidden="true">
+              <svg viewBox="0 0 300 184" width="300" height="184">
+                <defs>
+                  <linearGradient id="gBeam" gradientUnits="userSpaceOnUse" x1="82" y1="0" x2="222" y2="0"><stop offset="0" stop-color="#8480f8" stop-opacity=".22" /><stop offset=".55" stop-color="#8480f8" stop-opacity=".1" /><stop offset="1" stop-color="#8480f8" stop-opacity="0" /></linearGradient>
+                  <linearGradient id="gFloor" x1="0" x2="1"><stop offset="0" stop-color="#8480f8" stop-opacity="0" /><stop offset=".5" stop-color="#8480f8" stop-opacity=".5" /><stop offset="1" stop-color="#8480f8" stop-opacity="0" /></linearGradient>
+                </defs>
+                <line x1="20" y1="156" x2="280" y2="156" stroke="url(#gFloor)" stroke-width="1.5" />
+                <!-- 거치한 휴대폰 -->
+                <g class="g-phone">
+                  <rect x="52" y="70" width="30" height="52" rx="6" fill="#222631" stroke="#aeb5f9" stroke-width="2" />
+                  <circle cx="67" cy="78" r="2.4" fill="#aeb5f9" />
+                  <path d="M67 122 L67 132 M67 132 L52 156 M67 132 L67 156 M67 132 L82 156" stroke="#657084" stroke-width="2" stroke-linecap="round" />
+                </g>
+                <!-- 시야 -->
+                <path class="g-beam" d="M82 84 L222 22 L222 156 L82 112 Z" fill="url(#gBeam)" />
+                <!-- 거리 -->
+                <g class="g-dist" stroke="#9aa0f8" stroke-width="1.5" stroke-linecap="round" fill="none">
+                  <path d="M96 166 L196 166" />
+                  <path d="M101 162 L96 166 L101 170 M191 162 L196 166 L191 170" />
+                </g>
+                <text x="146" y="181" text-anchor="middle" fill="#9aa0f8" font-size="10" font-weight="600">2~3m</text>
+                <!-- 사람 (전신이 프레임 안) -->
+                <rect class="g-frame" x="196" y="26" width="52" height="126" rx="8" fill="#8480f8" fill-opacity=".14" stroke="#aeb5f9" stroke-opacity=".55" stroke-width="1.5" />
+                <g class="g-person" fill="#dadffc">
+                  <circle cx="222" cy="44" r="8" />
+                  <rect x="211" y="56" width="22" height="46" rx="8" />
+                  <rect x="202.5" y="58" width="7" height="40" rx="3.5" />
+                  <rect x="234.5" y="58" width="7" height="40" rx="3.5" />
+                  <rect x="212" y="98" width="9" height="52" rx="4.5" />
+                  <rect x="223" y="98" width="9" height="52" rx="4.5" />
+                </g>
+              </svg>
+            </div>
+            <ol class="g-steps">
+              <li><b>1</b><span><strong>휴대폰을 허리 높이에 세워 주세요</strong><small>거치대나 벽에 기대어 흔들리지 않게 고정해요</small></span></li>
+              <li><b>2</b><span><strong>2~3m 떨어져 전신이 나오게 서 주세요</strong><small>머리부터 발끝까지 화면에 들어와야 정확해요</small></span></li>
+              <li><b>3</b><span><strong>코치님과 평소처럼 운동하면 돼요</strong><small>운동이 바뀌면 알아서 나눠서 기록해요</small></span></li>
+            </ol>
+            <button class="g-go" id="guideGo"><span>촬영 준비하기</span></button>
+          </section>
+
+          <!-- 상단 -->
+          <div class="statusbar">
+            <span class="sb-time">9:41</span>
+            <img class="sb-icons" src="assets/icon/status.svg" width="79" height="13" alt="" />
+          </div>
+          <nav class="navbar">
+            <button class="back" id="btnBack" aria-label="촬영 안내로 돌아가기"><img src="assets/icon/back.svg" width="40" height="40" alt="" /></button>
+            <span>촬영 안내</span>
+          </nav>
+          <header class="rec-header" id="recHeader">
+            <div class="title-slot" id="titleSlot"></div>
+            <div class="meta">
+              <span class="meta-slot" id="repSlot"></span>
+              <i class="divider"></i>
+              <span id="kg">8kg</span>
+              <i class="divider"></i>
+              <span class="time" id="time">0:00</span>
+            </div>
+          </header>
+
+          <!-- 안내 토스트 -->
+          <div class="toast" id="toast">
+            <div class="toast-shimmer"></div>
+            <div class="tv tv-prep" data-k="prep">자세가 잘 보이도록<br />휴대폰을 거치해주세요</div>
+            <div class="tv tv-scan" data-k="scan"><img class="spin" src="assets/icon/spinner.svg" width="20" height="19.2" alt="" />인식 중</div>
+            <div class="tv tv-ready" data-k="ready">
+              <svg class="check" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5L9.5 17L19 7.5" stroke="#9AA0F8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>인식 완료
+            </div>
+          </div>
+
+          <!-- 하단 버튼: 촬영 시작 → 중지 → 촬영 재개 로 모핑 -->
+          <button class="cta" id="cta">
+            <span class="cta-purple"></span>
+            <span class="lbl lbl-start">촬영 시작</span>
+            <span class="lbl lbl-stop"><i class="sq"></i>중지</span>
+            <span class="lbl lbl-resume"><img src="assets/icon/record.svg" width="20" height="20" alt="" />촬영 재개</span>
+          </button>
+          <button class="done-btn" id="doneBtn"><img src="assets/icon/check-done.svg" width="24" height="24" alt="" />촬영 완료</button>
+
+          <!-- 클립 타임라인 -->
+          <div class="strip" id="strip">
+            <div class="track" id="track">
+              <button class="plus" id="plus" aria-label="운동 추가"><img src="assets/icon/plus.svg" width="24" height="24" alt="" /></button>
+            </div>
+          </div>
+
+          <div class="fx" id="fx"></div>
+          <div class="cursor" id="cursor"><i></i></div>
+          <div class="curtain" id="curtain"></div>
+        </div>
+        <div class="notch" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="controls" id="controls">
+      <div class="ctl-row">
+        <button class="ctl-btn" id="ctlPlay" title="재생/일시정지 (Space)"><span class="i-pause">❚❚</span><span class="i-play">▶</span></button>
+        <button class="ctl-btn" id="ctlRestart" title="처음부터 (R)">↺</button>
+        <div class="chips" id="chips"></div>
+        <button class="ctl-btn ctl-toggle on" id="ctlCursor" title="커서 표시 (C)">●</button>
+      </div>
+      <p class="hint">Space 재생/일시정지 · R 처음부터 · ← → 단계 이동 · C 커서 · 화면 속 버튼을 직접 눌러도 동작합니다</p>
+    </div>
+  </main>
+  <script src="app.js?v=24"></script>
+  <script src="capture-watch.js?v=9"></script>
+  <script src="main.js?v=33"></script>
+  <script src="lesson.js?v=25"></script>
+  <script src="ex-clips.js?v=1"></script>
+  <script src="workout.js?v=32"></script>
+  <script src="home.js?v=9"></script>
+  <script src="kiosk.js?v=a75b9f59"></script>
+  <script>{
+const CACHE = 'fitty-3e8deeaaf8', FILES = 126;
+/* 오프라인 준비 (배포 폴더 전용, build_kiosk.py 가 CACHE·FILES 를 앞에 붙임)
+   - 모든 파일을 기기에 저장하는 동안 위쪽에 진행률, 끝나면 '와이파이 꺼도 돼요'
+   - 도중에 끊기면 연결이 돌아왔을 때 남은 파일부터 이어받음
+   - 아이폰 Safari 는 홈 화면 아이콘과 저장 공간이 달라서, Safari 에서는 저장하지 않고 안내만 함 */
+(() => {
+  if (!('serviceWorker' in navigator) || !window.caches) return;
+  const pill = document.createElement('div');
+  pill.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top, 0px) + 8px);transform:translateX(-50%);z-index:2147483647;padding:9px 14px;border-radius:100px;background:rgba(34,38,49,.94);color:#fff;font:600 13px/1.35 Pretendard,sans-serif;white-space:nowrap;pointer-events:none;display:none';
+  document.body.appendChild(pill);
+  const say = (t) => { pill.textContent = t; pill.style.display = t ? 'block' : 'none'; };
+
+  if (/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone) { say('공유 → 홈 화면에 추가 후, 아이콘으로 열어 주세요'); return; }
+
+  const count = async () => (await (await caches.open(CACHE)).keys()).length;
+  let waited = false;
+  async function tick() {
+    const n = await count();
+    const reg = await navigator.serviceWorker.getRegistration();
+    const done = n >= FILES && reg && reg.active && !reg.installing && !reg.waiting && navigator.serviceWorker.controller;
+    if (done) {
+      if (waited) { say('저장 완료 · 와이파이를 꺼도 돼요'); setTimeout(() => say(''), 8000); }
+      return;
+    }
+    waited = true;
+    say(navigator.onLine ? `기기에 저장 중 ${Math.min(99, Math.floor(n / FILES * 100))}% · 닫지 마세요` : `인터넷 끊김 · 연결되면 이어서 저장해요`);
+    // 설치가 끊겨 사라졌으면 다시 등록 (저장해 둔 파일은 건너뜀)
+    if (navigator.onLine && (!reg || (!reg.installing && !reg.waiting && n < FILES))) {
+      try { if (reg) await reg.unregister(); await navigator.serviceWorker.register('sw.js'); } catch (e) { /* 다음 차례에 다시 */ }
+    }
+    setTimeout(tick, 1500);
+  }
+  navigator.serviceWorker.register('sw.js').catch(() => {}).finally(() => setTimeout(tick, 600));
+})();
+}</script>
+</body>
+</html>

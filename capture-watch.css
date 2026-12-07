@@ -1,0 +1,116 @@
+/* 촬영 보조 워치 (Figma 741:6615) — 겉 모양(.ww-band/.ww-body/.ww-crown/.ww-scr)은 운동 탭 워치와 공용 (workout.css) */
+.c-watch {
+  position: absolute; top: 50%; left: calc(100% + 56px); width: 200px; z-index: 2;
+  transform: translateY(-50%);
+}
+.c-watch .ww-scr { padding: 0; background: #101010; }
+.cw-st {
+  position: absolute; inset: 0; opacity: 0; pointer-events: none;
+  transition: opacity .45s var(--ease, ease);
+}
+.cw-st.on { opacity: 1; pointer-events: auto; }
+.cw-paused, .cw-start, .cw-rec { background: #101010; }
+.cw-paused { background: #090d19; }
+
+/* 카메라 미리보기 */
+.cw-cam { position: absolute; left: 3px; right: 0; top: 0; height: 224px; border-radius: 12px; overflow: hidden; pointer-events: none; }
+.cw-rec .cw-cam { left: 0; }
+.cw-cam canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #0b0c10; }
+/* 아래쪽 어둡게 (아래 #222631 → 위 투명) */
+.cw-shade { position: absolute; left: 0; right: 0; top: 0; height: 224px; pointer-events: none; background: linear-gradient(0deg, #222631, rgba(9, 13, 25, 0)); }
+.cw-paused .cw-shade {
+  background: linear-gradient(0deg, #222631 25%, rgba(67, 61, 128, 0) 105.8%);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+
+/* 시계 */
+.cw-clock { position: absolute; top: 12px; right: 12px; font-size: 16px; font-weight: 500; line-height: 20px; letter-spacing: -.32px; color: #fff; white-space: nowrap; }
+.cw-rec .cw-clock { top: 15px; right: 22px; }
+
+/* 큰 버튼 (촬영 시작 · 이어서 기록) */
+.cw-btn {
+  position: absolute; left: 50%; top: 162px; width: 160px; height: 48px; transform: translateX(-50%);
+  display: flex; align-items: center; justify-content: center; padding: 10px 12px; border: 0; border-radius: 100px;
+  background: linear-gradient(0deg, #8480f8, #7570fd); filter: drop-shadow(0 2px 5px rgba(132, 128, 248, .12));
+  color: #fff; font-size: 18px; font-weight: 600; line-height: 22px; letter-spacing: -.36px; white-space: nowrap; cursor: pointer;
+}
+.cw-btn:active { transform: translateX(-50%) scale(.96); }
+
+/* 촬영 중: 구간 칩 + 중지 / 다음 운동 */
+.cw-range {
+  position: absolute; left: 23.28px; top: 11.41px; width: 100px; padding: 4px 8px; border-radius: 100px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(78, 86, 105, .32); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  color: #9aa0f8; font-size: 14px; font-weight: 500; line-height: 18px; letter-spacing: -.14px; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.cw-range img { display: block; width: 13px; height: 6px; margin: 0 -.5px; }
+.cw-ctl { position: absolute; left: calc(50% + .28px); top: 162px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; }
+.cw-stop {
+  width: 92px; height: 48px; padding: 10px 12px; border: 0; border-radius: 100px; background: #ff5b62;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  color: #fff; font-size: 18px; font-weight: 600; line-height: 22px; letter-spacing: -.36px; white-space: nowrap; cursor: pointer;
+}
+.cw-stop i { width: 14px; height: 14px; border-radius: 2px; background: #fff; flex: none; }
+.cw-plus {
+  width: 48px; height: 48px; padding: 0; border: 0; border-radius: 100px; display: grid; place-items: center;
+  background: #8480f8; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); filter: drop-shadow(0 2px 5px rgba(132, 128, 248, .12)); cursor: pointer;
+}
+.cw-plus img { display: block; width: 24px; height: 24px; }
+.cw-stop:active, .cw-plus:active { transform: scale(.94); }
+
+/* 중지: 수업 시간 · 회원 이름 */
+.cw-info { position: absolute; left: 50%; top: calc(50% - 13.5px); width: 160px; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; letter-spacing: -.32px; }
+.cw-info .t { font-size: 16px; font-weight: 500; line-height: 20px; color: #aeb5f9; }
+.cw-info .n { font-size: 32px; font-weight: 600; line-height: normal; color: #fff; }
+
+/* 수업 기록 중 (진행 원) */
+.cw-ring { position: absolute; left: 12.2px; top: 36.2px; }
+.cw-arc { transition: opacity .3s; }
+.cw-pct {
+  position: absolute; left: calc(50% + 4px); top: 69.98px; transform: translateX(-50%);
+  font-family: "Oswald", sans-serif; font-weight: 600; letter-spacing: -.4px; white-space: nowrap; line-height: normal;
+  background: linear-gradient(180deg, #8480f8, #aeb5f9); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.cw-pct .v { font-size: 44.1px; }
+.cw-pct small { font-size: 35.28px; }
+.cw-lbl { position: absolute; left: 50%; top: calc(50% + 18.4px); transform: translateX(-50%); font-size: 16px; font-weight: 500; line-height: 20px; letter-spacing: -.32px; color: #dadffc; white-space: nowrap; }
+.cw-plus { transition: transform .2s, filter .2s, background-color .2s; }
+.cw-plus:hover { background: #9c98ff; transform: scale(1.06); }
+
+/* 인식 완료: 왼쪽 위 칩 + 촬영 시작 버튼이 올라옴 */
+.cw-ok, .cw-rdy { opacity: 0; pointer-events: none; transition: opacity .35s var(--ease, ease), transform .5s var(--spring, ease); }
+.cw-ok {
+  position: absolute; left: 14px; top: 11px; height: 28px; padding: 0 10px 0 8px; border-radius: 100px;
+  display: flex; align-items: center; gap: 5px; transform: translateY(-6px);
+  background: rgba(34, 38, 49, .72); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  color: #fff; font-size: 13px; font-weight: 600; letter-spacing: -.26px; white-space: nowrap;
+}
+.cw-btn.cw-rdy { transform: translateX(-50%) translateY(8px); }
+.c-watch[data-ph="ready"] .cw-rdy { opacity: 1; pointer-events: auto; transform: translateX(-50%); }
+.c-watch[data-ph="ready"] .cw-rdy:active { transform: translateX(-50%) scale(.96); }
+.c-watch[data-ph="ready"] .cw-ok { opacity: 1; transform: none; }
+
+/* 12/8 #86 촬영 준비 · 인식 중 (휴대폰 단계와 같이 바뀜) */
+.cw-prep, .cw-scan { background: #101010; }
+.cw-shade--full { height: 224px; background: rgba(9, 10, 14, .62); }
+.cw-mid { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-46%); display: flex; flex-direction: column; align-items: center; text-align: center; color: #fff; }
+.cw-mid b { margin-top: 14px; font-size: 20px; font-weight: 600; line-height: 26px; letter-spacing: -.4px; }
+.cw-mid small { margin-top: 4px; font-size: 13px; font-weight: 500; line-height: 18px; letter-spacing: -.26px; color: #d2d6e1; }
+.cw-spin { width: 56px; height: 56px; border-radius: 50%; background: conic-gradient(from 0deg, rgba(132, 128, 248, 0) 0deg, #8480f8 300deg, #dadffc 360deg);
+  -webkit-mask: radial-gradient(circle, transparent 21px, #000 22px); mask: radial-gradient(circle, transparent 21px, #000 22px); animation: cwSpin 1s linear infinite; }
+@keyframes cwSpin { to { transform: rotate(360deg); } }
+.cw-phone { position: relative; width: 30px; height: 50px; border-radius: 8px; background: #8480f8; animation: cwTilt 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.cw-phone i { position: absolute; inset: 3px; border-radius: 5px; background: #222631; }
+@keyframes cwTilt { 0%, 100% { transform: rotate(-14deg); } 45%, 70% { transform: rotate(0deg); } }
+
+/* 촬영 완료: 가운데 문구 + 확인 (중지 화면의 수업 정보와 같은 높이) */
+.cw-done { background: #101010; text-align: center; }
+.cw-glow { position: absolute; left: -20px; right: -20px; top: 0; height: 180px; background: radial-gradient(50% 50% at 50% 50%, rgba(98, 88, 205, .42), rgba(98, 88, 205, 0)); }
+.cw-title { position: absolute; left: 8px; right: 8px; top: calc(50% - 13.5px); margin: 0; transform: translateY(-50%); font-size: 18px; font-weight: 600; line-height: 25px; letter-spacing: -.4px; color: #fff; white-space: nowrap; opacity: 0; }
+.cw-done .cw-btn { opacity: 0; }
+.cw-done.on .cw-title { animation: succRise .6s var(--ease, ease) .2s forwards; }
+.cw-done.on .cw-btn { animation: succRise .6s var(--ease, ease) .4s forwards; }
+
+/* 촬영 안내(휴대폰이 아직 카메라를 켜기 전)에는 워치에도 카메라 화면 없이 — 거치 단계부터 서서히 보임 */
+.cw-prep .cw-cam, .cw-prep .cw-shade--full { transition: opacity .6s var(--ease, ease); }
+.c-watch[data-ph="guide"] .cw-prep .cw-cam, .c-watch[data-ph="guide"] .cw-prep .cw-shade--full { opacity: 0; }

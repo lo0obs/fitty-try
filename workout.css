@@ -1,0 +1,902 @@
+/* ==========================================================
+   Fitty — [운동] 탭 (workout.js)
+   메인 시안 A 스타일: 카드 #1d2029 · radius 16/12 · 외곽선 없음 · 보라 포인트만
+   ========================================================== */
+.wscreen { --r: 16px; background: #101010; }
+.wscreen .m-scroll { padding-left: 16px; padding-right: 16px; }
+.wscreen .ll-head { height: 52px; padding-top: 0; }
+.wscreen .ll-head h1 { font-size: 24px; font-weight: 600; letter-spacing: -.48px; }
+.wscreen .sec-head { display: flex; align-items: baseline; justify-content: space-between; margin: 24px 4px 12px; }
+.wscreen .sec-head h3 { font-size: 16px; line-height: 20px; font-weight: 600; color: #e0e3eb; letter-spacing: -.3px; }
+.wscreen .sec-head span { font-size: 12px; color: #657084; }
+.wscreen .tabbar {
+  width: auto; height: auto; gap: 8px; padding: 2px 20px; bottom: 30px;
+  border: 0; border-radius: 100px; /* 배경·blur·tb-ind는 공용(home.css / main.css) */
+  transition: transform .5s var(--ios), opacity .3s;
+}
+.wscreen .tb { width: 52.6px; height: 64px; justify-content: center; gap: 4px; color: #bfc6d4; font-size: 11px; line-height: 14px; }
+.wscreen .tb.on, .wscreen .tb.on span { color: #9aa0f8; }
+.w-main::after {
+  content: ""; position: sticky; display: block; left: 0; right: 0; bottom: 0; height: 0;
+}
+.wscreen::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 130px; z-index: 4; pointer-events: none;
+  background: linear-gradient(0deg, #101010 28%, rgba(16, 16, 16, 0));
+}
+
+/* 등장 */
+.w-main:not(.play) .wv { opacity: 0; }
+.w-main.play .wv { animation: rise .75s var(--ease) both; animation-delay: calc(var(--i) * 60ms + 100ms); }
+.w-main.swap .w-car, .w-main.swap .w-lists { animation: wSwap .55s var(--ease) both; }
+.w-main.swap .w-lists { animation-delay: .05s; }
+@keyframes wSwap { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+
+/* ── 부위 탭 ── */
+.w-parts { display: flex; gap: 8px; margin: 6px -16px 0; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
+.w-parts::-webkit-scrollbar { display: none; }
+.w-part {
+  flex: none; height: 36px; padding: 0 16px; border-radius: 100px;
+  background: #1d2029; color: #8a8fa3; font-size: 14px; font-weight: 500; letter-spacing: -.28px;
+  transition: color .3s, background .3s, box-shadow .3s;
+}
+.w-part:hover { color: #d2d6e1; }
+.w-part.on {
+  color: #fff; font-weight: 600;
+  background:
+    linear-gradient(120deg, rgba(132, 128, 248, 0) 30%, rgba(174, 181, 249, .38) 50%, rgba(132, 128, 248, 0) 70%) 0 0 / 260% 100% no-repeat,
+    linear-gradient(120deg, #7570fd, #4a46b0);
+  box-shadow: 0 6px 16px rgba(82, 73, 184, .35);
+  animation: chipGlow 3.6s ease-in-out infinite;
+}
+
+/* ── 루틴 캐러셀 ── */
+.w-car-wrap { position: relative; margin: 0 -16px; }
+.w-car {
+  position: relative; z-index: 1;
+  display: flex; gap: 10px; margin: -26px 0 -40px; padding: 26px 16px 40px;
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.w-car::-webkit-scrollbar { display: none; }
+.w-card {
+  position: relative; flex: none; width: 334px; height: 214px; border-radius: 16px; overflow: hidden;
+  scroll-snap-align: start; cursor: pointer; background: #1d2029;
+  box-shadow: 0 8px 20px rgba(82, 73, 184, .2);
+  transition: transform .75s cubic-bezier(.34, 1.56, .64, 1), opacity .5s;
+}
+.w-card:active { transform: scale(.97); transition-duration: .2s; }
+.w-card:last-child { margin-right: 16px; }
+.w-card:not(.on) { transform: scale(.96); opacity: .6; }
+.w-hero { position: absolute; inset: 0; background-size: cover; background-position: center 40%; transition: transform 1.6s var(--ease); }
+.w-card.on .w-hero { transform: scale(1.04); }
+.w-card-fade {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(0deg, rgba(16, 16, 22, .92) 0%, rgba(16, 16, 22, .55) 38%, rgba(16, 16, 22, 0) 70%),
+    linear-gradient(97.92deg, rgba(52, 50, 95, .55) 0%, rgba(37, 38, 55, 0) 40%, rgba(82, 73, 184, .25) 100%);
+}
+.w-idx {
+  position: absolute; top: 12px; right: 12px; height: 22px; padding: 0 9px; border-radius: 100px;
+  display: inline-flex; align-items: center;
+  background: rgba(16, 16, 16, .4); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  color: #d2d6e1; font-family: "Oswald", sans-serif; font-size: 12px; letter-spacing: .2px;
+}
+.w-card-b { position: absolute; left: 16px; right: 84px; bottom: 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.w-card-chip {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 100px;
+  background:
+    linear-gradient(120deg, rgba(132, 128, 248, 0) 30%, rgba(174, 181, 249, .38) 50%, rgba(132, 128, 248, 0) 70%) 0 0 / 260% 100% no-repeat,
+    linear-gradient(120deg, rgba(117, 112, 253, .42), rgba(52, 50, 120, .6));
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  color: #dadffc; font-size: 11.5px; font-weight: 500; letter-spacing: -.12px;
+  animation: chipGlow 3.6s ease-in-out infinite;
+}
+.w-card-b strong { font-size: 22px; font-weight: 600; line-height: 28px; letter-spacing: -.5px; color: #fff; }
+.w-card-b small { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: #bfc6d4; }
+.w-card-b small i { width: 1px; height: 10px; background: rgba(191, 198, 212, .35); }
+.w-start {
+  position: absolute; right: 16px; bottom: 16px; width: 48px; height: 48px; border-radius: 50%;
+  display: grid; place-items: center; color: #6c66f2;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .18);
+  transition: transform .2s var(--ease), background .2s;
+}
+.w-start svg { width: 20px; height: 20px; margin-left: 2px; }
+.w-start:hover { background: #f2f3f7; }
+.w-start:active { transform: scale(.92); }
+
+.w-dots { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
+.w-dots i { width: 6px; height: 6px; border-radius: 6px; background: #2e3240; transition: width .35s var(--ease), background .35s; }
+.w-dots i.on { width: 18px; background: #8480f8; }
+
+/* ── 캐러셀과 같이 넘어가는 운동 리스트 ── */
+.w-lists { position: relative; margin: 18px -16px 0; overflow: hidden; transition: height .25s ease-out; }
+.w-track { display: flex; will-change: transform; }
+.w-list { flex: none; width: 100%; padding: 0 16px; display: flex; flex-direction: column; gap: 20px; align-self: flex-start; }
+.w-list-h { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; margin-bottom: -4px; }
+.w-list-h b { font-size: 13px; font-weight: 500; color: #8a8fa3; letter-spacing: -.2px; }
+.w-list-h span { font-size: 12px; color: #657084; }
+.w-row { display: flex; align-items: center; gap: 16px; }
+.w-thumb { position: relative; flex: none; width: 92px; height: 92px; border-radius: 12px; overflow: hidden; background-color: #1d2029; background-repeat: no-repeat; }
+.w-info { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+.w-name { display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 600; line-height: 20px; letter-spacing: -.3px; color: #fff; white-space: nowrap; }
+.w-name em {
+  font-style: normal; font-family: "Oswald", sans-serif; font-weight: 400; font-size: 15px;
+  background: linear-gradient(180deg, #fff 25%, #aeb5f9); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.w-cue {
+  display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 6px;
+  background: rgba(132, 128, 248, .14); color: #d2d6e1; font-size: 11.5px; font-weight: 500; letter-spacing: -.12px; white-space: nowrap;
+}
+.w-cue b { color: #fff; font-weight: 600; }
+.w-cue small { font-family: "Oswald", sans-serif; font-size: 11.5px; color: #9aa0f8; }
+.w-line { font-size: 12px; line-height: 17px; color: #d2d6e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.w-meta { font-size: 11px; color: #8a8fa3; }
+
+/* ═════════════ 루틴 시작: 첫 운동 소개 + 촬영 세팅 ═════════════ */
+.w-intro, .w-run { position: absolute; inset: 0; z-index: 26; transform: translateX(100%); visibility: hidden; transition: transform .6s var(--ios), visibility 0s .6s, box-shadow .6s; }
+.wscreen.w-introing .w-intro, .wscreen.w-running .w-intro, .wscreen.w-running .w-run { visibility: visible; transition: transform .6s var(--ios), visibility 0s, filter .6s var(--ios); box-shadow: -24px 0 40px rgba(0, 0, 0, .45); }
+.w-intro { background: linear-gradient(180deg, #1b1e28 0px, #101010 340px); display: flex; flex-direction: column; }
+.wscreen.w-introing .w-intro { transform: none; }
+.wscreen.w-introing .m-scroll, .wscreen.w-running .m-scroll { transform: translateX(-26%); filter: brightness(.5); }
+.wscreen .m-scroll { transition: transform .6s var(--ios), filter .6s var(--ios); }
+.wscreen.w-introing .tabbar, .wscreen.w-running .tabbar { transform: translateY(140px); opacity: 0; }
+.wscreen.w-running .w-intro { transform: translateX(-26%); filter: brightness(.5); transition: transform .6s var(--ios), filter .6s var(--ios); }
+.wscreen.w-running .w-run { transform: none; }
+
+.w-nav { position: relative; z-index: 6; display: flex; align-items: center; gap: 4px; height: 52px; margin-top: 47px; padding: 0 12px 0 8px; font-size: 16px; font-weight: 600; letter-spacing: -.3px; color: #fff; }
+.w-nav > span:first-of-type { flex: 1; }
+.w-watch-pill {
+  display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 100px;
+  background: rgba(78, 86, 105, .32); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  color: #d2d6e1; font-size: 12px; font-weight: 500; letter-spacing: -.12px;
+}
+.w-watch-pill.live { color: #dadffc; background: linear-gradient(120deg, rgba(117, 112, 253, .32), rgba(52, 50, 120, .5)); }
+.w-watch-pill.live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #9aa0f8; box-shadow: 0 0 8px #8480f8; animation: wBlink 1.4s ease-in-out infinite; }
+@keyframes wBlink { 50% { opacity: .3; } }
+
+.w-intro-in { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 20px 0; display: flex; flex-direction: column; align-items: flex-start; scrollbar-width: none; }
+.w-intro-in::-webkit-scrollbar { display: none; }
+.w-step { font-size: 13px; color: #8a8fa3; font-weight: 500; }
+.w-step b { font-family: "Oswald", sans-serif; font-weight: 400; color: #9aa0f8; margin-left: 4px; }
+.w-intro h2 { margin-top: 6px; font-size: 28px; font-weight: 600; line-height: 34px; letter-spacing: -.6px; }
+.w-intro-meta { margin: 4px 0 10px; font-size: 13px; color: #bfc6d4; }
+.w-frame {
+  position: relative; width: 100%; height: 300px; margin-top: 18px; border-radius: 16px; overflow: hidden;
+  background-size: cover; background-position: center 30%;
+}
+.w-frame::before { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(16, 16, 16, .75), rgba(16, 16, 16, .05) 50%); }
+.w-frame-msg {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 100px;
+  background: rgba(16, 16, 16, .5); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  font-size: 12.5px; font-weight: 500; color: #fff;
+}
+.w-frame-msg svg { color: #aeb5f9; }
+.w-intro-btns { flex: none; display: flex; flex-direction: column; gap: 10px; padding: 12px 20px 40px; background: linear-gradient(0deg, #101010 70%, rgba(16, 16, 16, 0)); }
+.w-btn {
+  height: 56px; border-radius: 100px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 16px; font-weight: 600; letter-spacing: -.3px; color: #fff;
+  transition: transform .2s var(--ease), filter .2s;
+}
+.w-btn:active { transform: scale(.97); }
+.w-btn.pri { background: linear-gradient(97.92deg, #6f69f5 0%, #8480f8 60%, #a3a0ff 100%); box-shadow: 0 8px 20px rgba(82, 73, 184, .4); }
+.w-btn.sec { background: rgba(78, 86, 105, .32); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); color: #d2d6e1; }
+.w-btn:hover { filter: brightness(1.08); }
+
+/* ═════════════ 진행 화면 (727:3209 촬영 / 727:3256 촬영 없이) ═════════════ */
+.w-run { background: #101010; overflow: hidden; }
+.w-run-bg { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity .6s; }
+.w-run.cam .w-run-bg { opacity: 1; }
+.w-run-top, .w-run-bot { position: absolute; left: 0; right: 0; pointer-events: none; }
+.w-run-top { top: 0; height: 260px; background: linear-gradient(180deg, rgba(16, 16, 16, .85) 0%, rgba(16, 16, 16, 0) 100%); }
+.w-run-bot { bottom: 0; height: 330px; background: linear-gradient(0deg, rgba(16, 16, 16, .92) 30%, rgba(16, 16, 16, 0) 100%); }
+.w-run:not(.cam) .w-run-top, .w-run:not(.cam) .w-run-bot { display: none; }
+.w-mark { position: absolute; width: 475.341px; height: 529.454px; pointer-events: none; }
+.w-mark.a { left: -288px; top: 66px; }
+.w-mark.b { left: 133px; top: 426px; }
+.w-run.cam .w-mark { display: none; }
+
+.w-joints { position: absolute; inset: 0; pointer-events: none; }
+.w-j { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: rgba(233, 233, 237, .55); box-shadow: 0 0 0 2px rgba(255, 255, 255, .18); }
+
+.w-run-head { position: relative; z-index: 6; padding: 4px 20px 0; display: flex; flex-direction: column; gap: 4px; }
+.w-run-head b { font-size: 24px; font-weight: 600; letter-spacing: -.5px; line-height: 30px; }
+.w-run-head > span { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #bfc6d4; }
+.w-run-head > span i { width: 1px; height: 11px; background: rgba(191, 198, 212, .35); }
+.w-run-head em { font-style: normal; font-family: "Oswald", sans-serif; color: #fff; letter-spacing: .3px; }
+
+.w-count-box { position: absolute; left: 0; right: 0; top: 268px; z-index: 6; display: flex; flex-direction: column; align-items: center; }
+.w-run.cam .w-count-box { top: auto; bottom: 206px; }
+.w-set {
+  display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 100px;
+  background:
+    linear-gradient(120deg, rgba(132, 128, 248, 0) 30%, rgba(174, 181, 249, .38) 50%, rgba(132, 128, 248, 0) 70%) 0 0 / 260% 100% no-repeat,
+    linear-gradient(120deg, rgba(117, 112, 253, .32), rgba(52, 50, 120, .5));
+  color: #dadffc; font-size: 13px; font-weight: 600; animation: chipGlow 3.6s ease-in-out infinite;
+}
+.w-count { display: flex; align-items: baseline; font-family: "Oswald", sans-serif; font-weight: 300; line-height: 1; letter-spacing: -2px; }
+.w-count .n {
+  font-size: 140px; padding: 0 4px;
+  background: linear-gradient(180deg, #fff 25%, #aeb5f9); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.w-count .of { font-size: 44px; color: #657084; letter-spacing: 0; margin-left: 4px; }
+.w-run.cam .w-count .n { font-size: 112px; }
+.w-count.pop .n { animation: wPop .5s var(--spring, cubic-bezier(.34, 1.56, .64, 1)); }
+@keyframes wPop { 0% { transform: translateY(10px) scale(.92); opacity: .4; } 100% { transform: none; opacity: 1; } }
+.w-run.paused .w-count .n { opacity: .45; }
+
+.w-toast {
+  position: absolute; left: 50%; top: 190px; z-index: 7; transform: translate(-50%, -8px); opacity: 0; white-space: nowrap;
+  height: 34px; padding: 0 14px; border-radius: 100px; display: inline-flex; align-items: center;
+  background: rgba(78, 86, 105, .42); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  font-size: 13px; font-weight: 500; color: #fff;
+}
+.w-toast.show { animation: wToast 2.2s var(--ease) both; }
+@keyframes wToast { 0% { opacity: 0; transform: translate(-50%, -8px); } 12%, 80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -4px); } }
+
+.w-ctrls { position: absolute; left: 16px; right: 16px; bottom: 44px; z-index: 6; display: flex; gap: 8px; }
+.w-tile {
+  flex: 1; height: 104px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  background: rgba(78, 86, 105, .32); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  color: #d2d6e1; font-size: 13px; font-weight: 500; letter-spacing: -.2px;
+  transition: transform .2s var(--ease), background .3s;
+}
+.w-run:not(.cam) .w-tile { background: #1d2029; }
+.w-tile:active { transform: scale(.96); }
+.w-tile .w-sq { width: 36px; height: 36px; display: grid; place-items: center; }
+.w-tile .w-sq::before { content: ""; width: 14px; height: 14px; border-radius: 3px; background: #fff; }
+.w-tile .i-pl { display: none; width: 36px; height: 36px; place-items: center; color: #fff; }
+.w-run.paused [data-wctl="pause"] .w-sq { display: none; }
+.w-run.paused [data-wctl="pause"] .i-pl { display: grid; }
+.w-tile.done { color: #fff; background: linear-gradient(160deg, rgba(117, 112, 253, .55), rgba(52, 50, 120, .7)) !important; }
+
+
+/* ═════════════ 워치 (727:3343) — 휴대폰 오른쪽 ═════════════ */
+.w-watch {
+  position: absolute; top: 50%; left: calc(100% + 56px); width: 200px; z-index: 2;
+  transform: translate(-30px, -50%) scale(.94); opacity: 0; pointer-events: none;
+  transition: opacity .5s var(--ease), transform .6s var(--ease);
+}
+.w-watch-on .w-watch { opacity: 1; transform: translate(0, -50%); pointer-events: auto; }
+.ww-band { position: absolute; left: 34px; right: 34px; height: 130px; background: linear-gradient(90deg, #17181d, #23252d 50%, #17181d); }
+.ww-band.t { bottom: calc(100% - 40px); border-radius: 24px 24px 0 0; top: -90px; height: 110px; }
+.ww-band.b { top: 228px; height: 110px; border-radius: 0 0 24px 24px; }
+.ww-body { position: relative; width: 200px; height: 240px; padding: 8px; border-radius: 52px; background: #0a0a0c; box-shadow: 0 0 0 2px #3a3c44, 0 0 0 5px #1b1c21, 0 30px 60px rgba(0, 0, 0, .55); }
+.ww-crown { position: absolute; right: -9px; top: 58px; width: 8px; height: 40px; border-radius: 4px; background: linear-gradient(90deg, #2d2f36, #4a4d57); }
+.ww-scr { position: relative; height: 100%; border-radius: 44px; overflow: hidden; background: #000; padding: 18px 14px 14px; display: flex; flex-direction: column; }
+.ww-name { font-size: 13px; font-weight: 600; color: #9aa0f8; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
+.ww-time { position: absolute; top: 18px; right: 18px; font-family: "Oswald", sans-serif; font-size: 13px; color: #fff; }
+.ww-mid { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.ww-set { font-size: 13px; font-weight: 600; color: #bfc6d4; }
+.ww-count { display: flex; align-items: baseline; font-family: "Oswald", sans-serif; font-weight: 300; line-height: 1; }
+.ww-count .n { font-size: 64px; background: linear-gradient(180deg, #fff 25%, #aeb5f9); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ww-count .of { font-size: 22px; color: #657084; margin-left: 3px; }
+.ww-btns { display: flex; gap: 8px; }
+.ww-btns button { flex: 1; height: 44px; border-radius: 100px; display: grid; place-items: center; }
+.ww-stop { background: #2a2c33; }
+.ww-stop i { width: 14px; height: 14px; border-radius: 3px; background: #fff; }
+.w-watch.paused .ww-stop i { width: 0; height: 0; border-radius: 0; background: none; border-style: solid; border-width: 7px 0 7px 12px; border-color: transparent transparent transparent #fff; margin-left: 3px; }
+.ww-done { position: relative; background: none; }
+.ww-done img { position: absolute; left: 50%; top: 50%; width: 66px; height: 66px; transform: translate(-50%, calc(-50% + 3.4px)); pointer-events: none; }
+.ww-cap { position: absolute; left: 50%; top: calc(100% + 120px); transform: translateX(-50%); white-space: nowrap; font-size: 13px; color: #6c7283; }
+
+
+/* ═════════════ 코멘트 반영 (12/6) ═════════════ */
+.w-ico { flex: none; display: block; }
+
+/* 42: 부위 탭 아이콘 */
+.w-part { display: inline-flex; align-items: center; gap: 5px; padding: 0 14px 0 12px; }
+.w-part .w-ico { width: 16px; height: 16px; opacity: .85; }
+.w-part.on .w-ico { opacity: 1; }
+
+/* 35 / 43: 카드 캡션 · 시계 아이콘 */
+.w-card-b small .w-ico { width: 13px; height: 13px; margin-right: -4px; color: #bfc6d4; }
+
+/* 39 / 40: 리스트 헤더 아이콘 */
+.w-list-h b, .w-list-h span { display: inline-flex; align-items: center; gap: 6px; }
+.w-list-h b .w-ico { color: #9aa0f8; }
+.w-list-h span .w-ico { width: 13px; height: 13px; }
+
+/* 44: 넘버링 크게 · 37: 설명은 두 줄까지 */
+.w-name { gap: 8px; }
+.w-name em { font-size: 22px; line-height: 20px; }
+.w-line { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.w-info { gap: 4px; }
+
+/* 인트로: 18 칩 삭제 · 19 "1/4"만 · 20 제목 오른쪽에 세트 정보 · 22/23 폰트 */
+.w-nav { font-weight: 500; letter-spacing: -.32px; line-height: 20px; }
+.w-intro-t { width: 100%; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 4px; }
+.w-intro h2 { margin-top: 0; font-size: 24px; font-weight: 600; line-height: 30px; letter-spacing: -.48px; white-space: nowrap; }
+.w-intro-meta { margin: 0; font-size: 14px; font-weight: 500; line-height: 18px; letter-spacing: -.14px; color: #d2d6e1; white-space: nowrap; }
+.w-step { font-family: "Oswald", sans-serif; font-size: 14px; color: #657084; }
+.w-step b { margin-left: 0; }
+.w-intro-btns .w-btn.pri svg { width: 22px; height: 22px; }
+
+/* 21: 워치 pill — 피그마 727:3227 */
+.w-watch-pill, .w-watch-pill.live {
+  height: auto; gap: 5px; padding: 12px; border: 0;
+  background:
+    radial-gradient(56.6px 14px at 50% 100%, rgba(117, 112, 253, .52) 0%, rgba(98, 99, 179, .38) 50%, rgba(78, 86, 105, .24) 100%),
+    rgba(78, 86, 105, .24);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  color: #aeb5f9; font-size: 12px; font-weight: 600; line-height: 16px; letter-spacing: -.12px;
+}
+.w-watch-pill.live::before { display: none; }
+.w-watch-pill img { width: 14px; height: 14px; }
+
+/* 24 / 27: 진행 화면 — 피그마 727:3209 / 727:3256 (제목 영역은 유지) */
+.w-run-top { display: block !important; top: 0; height: 217px; background: linear-gradient(180deg, #222631 0%, rgba(9, 13, 25, 0) 100%); }
+.w-run-bot, .w-run-bot2 { display: block !important; position: absolute; left: 0; right: 0; bottom: -2px; height: 97px; pointer-events: none;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.w-run-bot { background: linear-gradient(0deg, #101010 0%, rgba(9, 13, 25, 0) 100%); }
+.w-run-bot2 { background: linear-gradient(0deg, rgba(34, 38, 49, .6) 0%, rgba(34, 38, 49, 0) 100%); }
+.w-run .w-nav { margin-top: 62px; height: 48.485px; padding: 0 16px 0 8px; }
+.w-run-head { padding-top: 0; }
+
+.w-count-box { top: 50%; transform: translateY(calc(-50% + 5px)); gap: 16px; }
+.w-run.cam .w-count-box { top: 495px; bottom: auto; transform: none; }
+.w-set {
+  height: auto; padding: 10px; border-radius: 100px; animation: none;
+  background: linear-gradient(180deg, #605dc2 0%, #7672e0 100%);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  color: #dadffc; font-size: 16.8px; font-weight: 500; line-height: 21px; letter-spacing: -.336px;
+}
+.w-count { height: 103.2px; align-items: flex-start; font-weight: 300; letter-spacing: -8.4px; }
+.w-count .n, .w-run.cam .w-count .n { font-size: 140px; line-height: 99.792px; padding: 0 8.4px 0 0;
+  background: linear-gradient(180deg, #fff 0%, #dadffc 100%); -webkit-background-clip: text; background-clip: text; }
+.w-count .of { font-size: 140px; line-height: 99.792px; margin-left: 0; letter-spacing: -8.4px; padding-right: 8.4px;
+  background: linear-gradient(180deg, #dcdbff 0%, #9b99e2 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+.w-ctrls { left: 50%; right: auto; bottom: auto; top: 699px; width: 366px; transform: translateX(-50%); justify-content: center; gap: 8px; }
+.w-tile, .w-run:not(.cam) .w-tile {
+  flex: none; width: 112px; height: 112px; border-radius: 1000px; gap: 2px;
+  background: linear-gradient(180deg, rgba(23, 26, 35, .8) 0%, rgba(34, 38, 49, .8) 100%);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  color: #fff; font-size: 16px; font-weight: 500; line-height: 20px; letter-spacing: -.32px;
+}
+.w-tile.prev { color: #d2d6e1; }
+.w-tile.done { background: linear-gradient(0deg, #8b87fd 0%, #7b76ff 100%) !important; filter: drop-shadow(0 4px 6.55px rgba(132, 128, 248, .4)); }
+.w-ti { position: relative; width: 36px; height: 36px; display: grid; place-items: center; }
+.w-tile .w-sq { width: 36px; height: 36px; display: grid; place-items: center; }
+.w-tile .w-sq::before { width: 20px; height: 20px; border-radius: 2px; }
+.w-tile .i-pl svg { width: 26px; height: 26px; }
+
+/* 관절: 피그마 joint / attach-halo / 줄기 */
+.w-j { width: 12.121px; height: 12.121px; margin: -6.06px 0 0 -6.06px; background: none; box-shadow: none; border-radius: 0; }
+.w-j img { position: absolute; left: -17.8px; top: -17.8px; width: 47.76px; height: 47.76px; }
+
+/* 25: 워치 — 피그마 727:3343 (184×224) */
+.ww-scr { padding: 0; border-radius: 44px; background: #101010; }
+.ww-scr::before { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, #222631 0%, rgba(9, 13, 25, 0) 100%); pointer-events: none; }
+.ww-name {
+  position: absolute; left: 23px; top: 12px; max-width: 98px; padding: 4px 8px; border-radius: 100px;
+  background: rgba(78, 86, 105, .32); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  color: #bfc6d4; font-size: 14px; font-weight: 500; line-height: 18px; letter-spacing: -.14px;
+}
+.ww-time { top: 15px; left: 133px; right: auto; font-family: inherit; font-size: 16px; font-weight: 500; line-height: 20px; letter-spacing: -.32px; color: #fff; }
+.ww-mid { position: absolute; left: 50%; top: calc(50% - 9.5px); transform: translate(-50%, -50%); width: 168px; align-items: center; text-align: center; }
+.ww-set { font-size: 16.8px; font-weight: 500; line-height: 21px; letter-spacing: -.336px; color: #dadffc; }
+.ww-count { justify-content: center; font-weight: 600; letter-spacing: -.504px; }
+.ww-count .n { font-size: 50.4px; line-height: 63px; background: linear-gradient(180deg, #fff 0%, #dadffc 100%); -webkit-background-clip: text; background-clip: text; }
+.ww-count .of { font-size: 50.4px; line-height: 63px; margin-left: 0; background: linear-gradient(180deg, #8480f8 0%, #9b99e2 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ww-btns { position: absolute; left: 50%; top: 158px; width: 148px; transform: translateX(-50%); justify-content: center; gap: 10px; }
+.ww-btns button { flex: none; width: 52px; height: 52px; }
+.ww-stop { background: #373e4e; }
+.ww-done img { width: 78.2px; height: 78.2px; transform: translate(-50%, calc(-50% + 4px)); }
+
+/* 26: 실사 같은 스포츠 밴드 — 측면 음영 · 미세 결 · 버클 구멍 · 러그 */
+.ww-band {
+  left: 30px; right: 30px; height: 122px; overflow: hidden;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .018) 0 1px, rgba(0, 0, 0, 0) 1px 3px),
+    linear-gradient(90deg, #0e0f12 0%, #1d1f25 9%, #2a2c33 22%, #30323a 50%, #2a2c33 78%, #1d1f25 91%, #0e0f12 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .04), inset 0 0 18px rgba(0, 0, 0, .55);
+}
+.ww-band.t { top: -112px; bottom: auto; height: 132px; border-radius: 30px 30px 6px 6px; }
+.ww-band.b { top: 220px; height: 132px; border-radius: 6px 6px 30px 30px; }
+.ww-band::after { /* 케이스와 닿는 부분 그늘 */
+  content: ""; position: absolute; left: 0; right: 0; height: 26px;
+  background: linear-gradient(var(--d, 180deg), rgba(0, 0, 0, .55), rgba(0, 0, 0, 0));
+}
+.ww-band.t::after { bottom: 0; --d: 0deg; }
+.ww-band.b::after { top: 0; }
+.ww-tip { position: absolute; left: 50%; top: 22px; width: 10px; height: 24px; margin-left: -5px; border-radius: 6px; background: #1a1b20; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .7), 0 1px 0 rgba(255, 255, 255, .05); }
+.ww-holes { position: absolute; left: 50%; top: 48px; width: 8px; height: 62px; margin-left: -4px;
+  background: radial-gradient(circle at 50% 4px, #08080a 0 3.2px, rgba(255, 255, 255, .06) 3.6px, transparent 4.4px) 0 0 / 8px 14px repeat-y; }
+.ww-cap { top: calc(100% + 132px); }
+
+
+/* ═════════════ 코멘트 반영 2차 (59–78) ═════════════ */
+/* 59: 부위 아이콘 — 단순 라인 */
+.w-part .w-ico { width: 15px; height: 15px; }
+
+/* 61: 칩–제목 간격 */
+.w-card-chip { margin-bottom: 6px; }
+
+/* 63: 지금 카드 이미지 색이 카드 바깥으로 번지는 빛 (캐러셀 넘기면 교차) */
+
+/* 68: 루틴 시작 — 반투명 primary 50 + blur, 흰 아이콘 1.5배 + "운동 시작" */
+.w-start {
+  width: auto; height: 48px; padding: 0 18px 0 12px; gap: 4px; border-radius: 100px;
+  display: inline-flex; align-items: center; color: #fff;
+  background: rgba(132, 128, 248, .55);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border: 0; box-shadow: 0 6px 16px rgba(82, 73, 184, .3);
+  font-size: 15px; font-weight: 600; letter-spacing: -.3px;
+}
+.w-start svg { width: 30px; height: 30px; margin-left: 0; }
+.w-start:hover { background: rgba(132, 128, 248, .68); }
+/* 110: 아주 부드러운 위아래 흔들림 */
+.w-card.on .w-start { animation: wBtnFloat 3.2s ease-in-out infinite; }
+@keyframes wBtnFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+/* 64 / 65: 리스트 헤더 간격 · 67: 흰 글자 그라데이션 빛남 */
+.w-list-h span { gap: 3px; }
+.w-list-h b { gap: 4px; }
+.w-shine {
+  font-style: normal; color: transparent; font-weight: 500;
+  background: linear-gradient(100deg, #fff 0%, #fff 40%, #b8bdfb 50%, #fff 60%, #fff 100%) 0 0 / 250% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  animation: wShine 3.6s ease-in-out infinite;
+}
+@keyframes wShine { 0% { background-position: 100% 0; } 55%, 100% { background-position: -50% 0; } }
+
+/* 78: 정보 영역을 썸네일 높이로 채우고 세트 캡션은 맨 아래 */
+.w-info { align-self: stretch; padding: 2px 0; }
+.w-meta { margin-top: auto; }
+
+/* 71: 인트로 간격 넓힘 */
+.w-step { margin-bottom: 6px; }
+.w-intro-t { margin-top: 2px; }
+/* 72: 사진 색을 반영한 바깥 glow */
+.w-frame-wrap { position: relative; width: 100%; margin-top: 26px; }
+.w-frame-glow {
+  position: absolute; left: 8px; right: 8px; top: 18px; bottom: -4px; border-radius: 28px; pointer-events: none;
+  background-size: cover; background-position: center 30%;
+  filter: blur(26px) saturate(1.7) brightness(1.15); opacity: .6;
+  animation: wBreath 4s ease-in-out infinite;
+}
+@keyframes wBreath { 50% { opacity: .85; transform: scale(1.02); } }
+.w-frame-wrap .w-frame { margin-top: 0; }
+
+/* 73: 워치 연결 — 동기화되는 모션 */
+.w-watch-pill.sync { position: relative; overflow: hidden; animation: wSync 2.4s ease-in-out infinite; }
+.w-watch-pill.sync::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(110deg, rgba(174, 181, 249, 0) 30%, rgba(174, 181, 249, .38) 50%, rgba(174, 181, 249, 0) 70%) 0 0 / 260% 100% no-repeat;
+  animation: chipGlow 2.4s ease-in-out infinite;
+}
+@keyframes wSync {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(132, 128, 248, 0); color: #aeb5f9; }
+  50% { box-shadow: 0 0 14px 1px rgba(132, 128, 248, .4); color: #dadffc; }
+}
+.w-sync-ico { position: relative; display: grid; place-items: center; }
+
+/* 74: 카운트 숫자 위아래 잘림 (background-clip 영역 확장) */
+.w-count .n, .w-run.cam .w-count .n, .w-count .of { padding-top: 14px; padding-bottom: 18px; margin-top: -14px; margin-bottom: -18px; }
+
+/* 75: 세트 사이 쉬어가는 화면 */
+.w-rest {
+  position: absolute; inset: 0; z-index: 8; overflow: hidden; display: flex; flex-direction: column;
+  opacity: 0; pointer-events: none; transform: scale(1.04);
+  transition: opacity .5s var(--ease), transform .6s var(--ease);
+}
+.w-run.resting .w-rest { opacity: 1; pointer-events: auto; transform: none; }
+.w-rest-bg {
+  position: absolute; inset: 0;
+  background: linear-gradient(160deg, #15132e 0%, #2a2470 45%, #17153a 75%, #101010 100%) 0 0 / 200% 200%;
+  animation: wUndulate 9s ease-in-out infinite;
+}
+@keyframes wUndulate { 0%, 100% { background-position: 0% 0%; } 50% { background-position: 100% 100%; } }
+.w-rest .bl { position: absolute; border-radius: 50%; filter: blur(46px); opacity: .7; }
+.w-rest .b1 { width: 300px; height: 300px; left: -80px; top: 150px; background: #6c66f2; animation: wBlob1 11s ease-in-out infinite; }
+.w-rest .b2 { width: 260px; height: 260px; right: -90px; top: 330px; background: #8480f8; animation: wBlob2 13s ease-in-out infinite; }
+.w-rest .b3 { width: 220px; height: 220px; left: 70px; top: 470px; background: #3c3987; animation: wBlob1 15s ease-in-out infinite reverse; }
+@keyframes wBlob1 { 0%, 100% { transform: translate(0, 0) scale(1); } 33% { transform: translate(60px, -40px) scale(1.15); } 66% { transform: translate(-20px, 50px) scale(.9); } }
+@keyframes wBlob2 { 0%, 100% { transform: translate(0, 0) scale(1); } 40% { transform: translate(-70px, 30px) scale(1.2); } 75% { transform: translate(20px, -50px) scale(.92); } }
+.w-rest .wv {
+  position: absolute; left: 50%; top: 368px; width: 220px; height: 220px; margin: -110px 0 0 -110px; border-radius: 50%;
+  border: 1.5px solid rgba(218, 223, 252, .45); opacity: 0; animation: wWave 4.5s ease-out infinite;
+}
+.w-rest .w2 { animation-delay: 1.5s; } .w-rest .w3 { animation-delay: 3s; }
+@keyframes wWave { 0% { transform: scale(.35); opacity: 0; } 15% { opacity: .9; } 100% { transform: scale(2.6); opacity: 0; } }
+.w-rest-in { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 0 24px 90px; text-align: center; }
+.w-rest-chip {
+  display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 100px;
+  background:
+    linear-gradient(120deg, rgba(132, 128, 248, 0) 30%, rgba(174, 181, 249, .38) 50%, rgba(132, 128, 248, 0) 70%) 0 0 / 260% 100% no-repeat,
+    rgba(255, 255, 255, .1);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  color: #dadffc; font-size: 13px; font-weight: 500; animation: chipGlow 3.6s ease-in-out infinite;
+}
+.w-rest h3 { margin-top: 6px; font-size: 28px; font-weight: 600; line-height: 36px; letter-spacing: -.6px; color: #fff; }
+.w-rest-next { font-size: 15px; font-weight: 500; color: #d2d6e1; letter-spacing: -.2px; }
+.w-rest-time {
+  margin-top: 26px; font-family: "Oswald", sans-serif; font-weight: 300; font-size: 64px; line-height: 1; letter-spacing: -1px;
+  background: linear-gradient(180deg, #fff 0%, #aeb5f9 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  padding: 8px 4px 10px; margin-bottom: -10px;
+}
+.w-rest-cap { font-size: 13px; color: #bfc6d4; }
+.w-run.resting .w-rest-in > * { animation: rise .7s var(--ease) both; }
+.w-run.resting .w-rest-in > *:nth-child(2) { animation-delay: .06s; }
+.w-run.resting .w-rest-in > *:nth-child(3) { animation-delay: .12s; }
+.w-run.resting .w-rest-in > *:nth-child(4) { animation-delay: .18s; }
+.w-run.resting .w-rest-in > *:nth-child(5) { animation-delay: .24s; }
+.w-rest-go { position: absolute; left: 20px; right: 20px; bottom: 44px; }
+
+/* 76: 결과 화면 — 토스식 + 보라 콘페티 */
+.w-fin {
+  position: absolute; inset: 0; z-index: 9; overflow: hidden; display: flex; flex-direction: column;
+  background: #101010; opacity: 0; pointer-events: none; transition: opacity .5s;
+}
+.w-run.fin .w-fin { opacity: 1; pointer-events: auto; }
+.w-fin-glow {
+  position: absolute; left: 50%; top: 150px; width: 520px; height: 420px; margin-left: -260px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(117, 112, 253, .42), rgba(82, 73, 184, .16) 55%, rgba(16, 16, 16, 0));
+  animation: wBreath 4s ease-in-out infinite;
+}
+.w-fin-in { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; align-items: center; padding: 190px 20px 0; text-align: center; }
+.w-fin-badge {
+  position: relative; width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; color: #fff;
+  background:
+    linear-gradient(120deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .35) 50%, rgba(255, 255, 255, 0) 70%) 0 0 / 260% 100% no-repeat,
+    linear-gradient(160deg, #9a96ff 0%, #7570fd 50%, #5249b8 100%);
+  box-shadow: 0 12px 32px rgba(117, 112, 253, .45), inset 0 1px 0 rgba(255, 255, 255, .35);
+  animation: chipGlow 3.6s ease-in-out infinite;
+}
+.w-fin-badge svg path { stroke-dasharray: 24; stroke-dashoffset: 24; }
+.w-run.fin .w-fin-badge { animation: wBadge .8s cubic-bezier(.34, 1.56, .64, 1) .15s both, chipGlow 3.6s ease-in-out 1s infinite; }
+.w-run.fin .w-fin-badge svg path { animation: wDraw .5s var(--ease) .65s forwards; }
+@keyframes wBadge { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes wDraw { to { stroke-dashoffset: 0; } }
+.w-fin-chip {
+  margin-top: 26px; display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: 100px;
+  background:
+    linear-gradient(120deg, rgba(132, 128, 248, 0) 30%, rgba(174, 181, 249, .38) 50%, rgba(132, 128, 248, 0) 70%) 0 0 / 260% 100% no-repeat,
+    linear-gradient(120deg, rgba(117, 112, 253, .32), rgba(52, 50, 120, .5));
+  color: #dadffc; font-size: 12.5px; font-weight: 500; animation: chipGlow 3.6s ease-in-out infinite;
+}
+.w-fin-title { margin-top: 12px; font-size: 26px; font-weight: 600; line-height: 34px; letter-spacing: -.6px; color: #fff; }
+.w-fin-stats { list-style: none; width: 100%; margin-top: 34px; padding: 6px 20px; border-radius: 16px; background: #1d2029; }
+.w-fin-stats li { display: flex; align-items: center; justify-content: space-between; height: 46px; font-size: 15px; letter-spacing: -.3px; }
+.w-fin-stats li + li { border-top: 1px solid rgba(255, 255, 255, .05); }
+.w-fin-stats span { color: #8a8fa3; }
+.w-fin-stats b { color: #fff; font-weight: 600; }
+.w-run.fin .w-fin-chip, .w-run.fin .w-fin-title, .w-run.fin .w-fin-stats { animation: rise .7s var(--ease) both; }
+.w-run.fin .w-fin-chip { animation-delay: .45s; } .w-run.fin .w-fin-title { animation-delay: .55s; } .w-run.fin .w-fin-stats { animation-delay: .7s; }
+.w-fin-ok { position: absolute; left: 20px; right: 20px; bottom: 44px; z-index: 3; }
+.w-run.fin .w-fin-ok { animation: rise .7s var(--ease) .85s both; }
+.w-confetti { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.w-confetti i { position: absolute; bottom: -24px; opacity: 0; }
+.w-run.fin .w-confetti i { animation: wConf var(--d) cubic-bezier(.16, .7, .3, 1) var(--dl) both; }
+@keyframes wConf {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0); }
+  12% { opacity: 1; }
+  80% { opacity: .9; }
+  100% { opacity: 0; transform: translate(var(--x), -720px) rotate(var(--r)); }
+}
+
+/* 77: 저장 토스트 */
+.w-saved {
+  position: absolute; left: 50%; bottom: 112px; z-index: 31; display: flex; align-items: center; gap: 8px; white-space: nowrap;
+  padding: 12px 18px 12px 14px; border-radius: 100px;
+  background: rgba(55, 62, 78, .78); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+  color: #fff; font-size: 14px; font-weight: 500; letter-spacing: -.28px;
+  opacity: 0; transform: translate(-50%, 24px); pointer-events: none;
+}
+.w-saved img { width: 18px; height: auto; }
+.w-saved.show { animation: wSaved 3s var(--ease) both; }
+@keyframes wSaved {
+  0% { opacity: 0; transform: translate(-50%, 24px); }
+  12%, 84% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, 12px); }
+}
+
+
+/* ═════════════ 코멘트 반영 3차 (109–112, 117–120) ═════════════ */
+/* 109: 카드마다 자기 이미지를 아주 크게 흐린 빛이 뒤에서 일렁임 — 넘기면 그 카드 이미지를 따라감 */
+.w-cglow { position: absolute; z-index: 0; pointer-events: none; opacity: .38; transition: opacity .8s var(--ease); }
+.w-cglow.on { opacity: .85; }
+.w-cglow > i {
+  position: absolute; inset: 14px 10px -8px; border-radius: 40px;
+  background: var(--img) center 40% / cover no-repeat;
+  filter: blur(34px) saturate(1.8) brightness(1.05);
+  animation: wRipple1 9s ease-in-out infinite;
+}
+.w-cglow > i + i { inset: 30px 24px -16px; opacity: .7; filter: blur(42px) saturate(2) brightness(1.15); animation: wRipple2 12s ease-in-out infinite; }
+@keyframes wRipple1 {
+  0%, 100% { transform: translate(0, 0) scale(1) rotate(0deg); background-position: center 40%; }
+  33% { transform: translate(8px, 6px) scale(1.06) rotate(2deg); background-position: 30% 60%; }
+  66% { transform: translate(-8px, 2px) scale(.97) rotate(-2deg); background-position: 70% 30%; }
+}
+@keyframes wRipple2 {
+  0%, 100% { transform: translate(0, 0) scale(1.05); background-position: 60% 50%; }
+  50% { transform: translate(-10px, 8px) scale(1.12); background-position: 20% 40%; }
+}
+.w-card { z-index: 1; }
+
+/* 112: 부위 아이콘 — 면이 있는 2톤 (토스풍) */
+.w-part .w-ico { width: 16px; height: 16px; opacity: 1; }
+
+/* 117: 안내 1~3 — 촬영 안내 페이지와 같은 큰 숫자 리스트 */
+.w-guide { list-style: none; width: 100%; margin: 28px 0 28px; padding: 0; display: flex; flex-direction: column; gap: 22px; background: none; }
+.w-guide li { display: flex; align-items: flex-start; gap: 14px; padding: 0; background: none; }
+.w-guide b {
+  flex: none; width: 22px; margin-top: -2px;
+  font-family: "Oswald", sans-serif; font-weight: 500; font-size: 26px; line-height: 1;
+  background: linear-gradient(180deg, #fff 20%, #aeb5f9); -webkit-background-clip: text; background-clip: text; color: transparent;
+  padding: 2px 0 4px; margin-bottom: -4px;
+}
+.w-guide li > span { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.w-guide strong { font-size: 16px; font-weight: 600; line-height: 22px; letter-spacing: -.32px; color: #eef0f6; }
+.w-guide small { font-size: 13px; line-height: 18px; letter-spacing: -.13px; color: #8a8fa3; }
+
+/* 120: "1/4" 위아래 간격 균등 + 글자 사이 고르게 */
+.w-intro-in { padding-top: 14px; }
+.w-step { margin: 0 0 14px; line-height: 16px; letter-spacing: 1px; }
+.w-intro-t { margin-top: 0; }
+
+/* ── UT 반영: 컴포넌트 통일 (review/ui-audit-ut.md) ── */
+.wscreen .sec-head h3 { font-size: 17px; line-height: 22px; }
+/* 정보 칩 = 24, 12/600 */
+.w-card-chip, .w-fin-chip { height: 24px; padding: 0 10px; font-size: 12px; font-weight: 600; }
+/* 휴식: 남은 시간이 주인공 */
+.w-rest-in { gap: 8px; padding-bottom: 150px; }
+.w-rest-time { margin-top: 18px; font-size: 96px; }
+.w-rest-cap { margin-top: 6px; font-size: 14px; color: #d2d6e1; }
+.w-rest-next { margin-top: 2px; font-size: 14px; font-weight: 500; color: #8a8fa3; }
+.w-rest-btns { position: absolute; left: 20px; right: 20px; bottom: 40px; display: flex; flex-direction: column; gap: 10px; }
+.w-rest-sub { display: flex; gap: 10px; }
+.w-rest-sub .w-btn { flex: 1; height: 48px; font-size: 15px; }
+.w-run.resting .w-rest-btns { animation: rise .7s var(--ease) .3s both; }
+/* 완료: 자세 결과 */
+.w-fin-pose {
+  width: 100%; margin-top: 28px; padding: 16px 20px; border-radius: 16px; background: #1d2029;
+  display: grid; grid-template-columns: 1fr auto; align-items: center; row-gap: 4px; text-align: left;
+}
+.w-fp-k { font-size: 14px; font-weight: 600; color: #fff; letter-spacing: -.3px; }
+.w-fp-v { grid-row: span 2; font-family: "Oswald", sans-serif; font-size: 34px; font-weight: 500; line-height: 1; color: #aeb5f9; }
+.w-fp-d { font-size: 12px; color: #8a8fa3; }
+.w-fin-pose.off { grid-template-columns: 1fr; }
+.w-fin-stats { margin-top: 12px; }
+.w-run.fin .w-fin-pose { animation: rise .7s var(--ease) .62s both; }
+.w-fin-in { padding-top: 150px; }
+/* #129 카드 glow가 캐러셀 상자에서 잘려 보이지 않게: 위아래 여유를 넓히고 가장자리를 부드럽게 사라지게 */
+.w-car {
+  margin: -60px 0 -64px; padding: 60px 16px 64px;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 52px, #000 calc(100% - 52px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 52px, #000 calc(100% - 52px), transparent 100%);
+}
+/* 운동 시작 안내 1~3도 촬영 안내(#169)와 같이: 숫자 왼쪽 + 글자 */
+/* #145 워치 연결됨: 보라 그라디언트 외곽선이 부드럽게 돌아감 (사용자 요청으로 이 칩만 예외) */
+@property --wpa { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+.w-watch-pill.sync { position: relative; }
+.w-watch-pill.sync::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.2px; pointer-events: none;
+  background: conic-gradient(from var(--wpa), rgba(132, 128, 248, 0) 0deg, rgba(132, 128, 248, .15) 60deg, #8480f8 150deg, #dadffc 190deg, rgba(132, 128, 248, 0) 280deg, rgba(132, 128, 248, 0) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: wpaSpin 3.2s linear infinite;
+}
+@keyframes wpaSpin { to { --wpa: 360deg; } }
+
+
+/* ═════════════ 코멘트 반영 (12/6 6차 · #146 · #147 · #170) ═════════════ */
+/* #146 휴식 파장: 가운데 글자·숫자 영역 바깥에서 시작해 퍼지도록, 딱딱한 선 대신 부드러운 빛 띠 */
+.w-rest .wv {
+  top: var(--wcy, 347px); width: 360px; height: 360px; margin: -180px 0 0 -180px;
+  border: 0; border-radius: 50%;
+  background: radial-gradient(circle closest-side, rgba(132, 128, 248, 0) 78%, rgba(132, 128, 248, .16) 88%, rgba(218, 223, 252, .42) 96%, rgba(174, 181, 249, 0) 100%);
+  animation: wWave2 7.5s cubic-bezier(.22, .61, .36, 1) infinite;
+}
+.w-rest .w2 { animation-delay: 2.5s; } .w-rest .w3 { animation-delay: 5s; }
+@keyframes wWave2 { 0% { transform: scale(1); opacity: 0; } 18% { opacity: 1; } 100% { transform: scale(2.5); opacity: 0; } }
+/* 가운데 숫자 뒤: 천천히 숨 쉬는 보라 빛 */
+.w-rest .wh {
+  position: absolute; left: 50%; top: var(--wcy, 347px); width: 340px; height: 340px; margin: -170px 0 0 -170px; border-radius: 50%;
+  background: radial-gradient(circle closest-side, rgba(132, 128, 248, .34), rgba(108, 102, 242, .12) 55%, rgba(108, 102, 242, 0));
+  animation: wHalo 4.5s ease-in-out infinite alternate;
+}
+@keyframes wHalo { from { transform: scale(.92); opacity: .75; } to { transform: scale(1.06); opacity: 1; } }
+.w-rest .bl { opacity: .5; }
+/* #147 '바로 시작하기': 카운트다운에 맞춰 왼쪽 → 오른쪽으로 보라가 차오름 */
+.w-btn.w-fill {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: rgba(132, 128, 248, .26); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  box-shadow: none;
+}
+.w-btn.w-fill::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(97.92deg, #6f69f5 0%, #8480f8 60%, #a3a0ff 100%);
+  transform-origin: left center; transform: scaleX(var(--rp, 0));
+  transition: transform .12s linear;
+}
+.w-btn.w-fill span { position: relative; }
+/* #170 촬영 배경: 천천히 둥둥 떠다니는 느낌 */
+/* #177(소개 웹) 관절 점 층도 사진과 똑같이 움직여야 몸에 붙어 보임 */
+.w-run.cam .w-run-bg, .w-run.cam .w-joints { animation: wFloat 16s ease-in-out infinite; }
+@keyframes wFloat {
+  0%, 100% { transform: scale(1.08) translate(0, 0); }
+  25% { transform: scale(1.09) translate(-6px, -9px); }
+  50% { transform: scale(1.1) translate(5px, -4px); }
+  75% { transform: scale(1.09) translate(-3px, 7px); }
+}
+
+
+/* ═════════════ 코멘트 반영 (12/6 7차 · #185~#193 · #200~#202) ═════════════ */
+/* #185 안내 1~3: 왼쪽 정렬은 그대로, 글자 폭에 맞춰 묶어서 가운데로 */
+.w-guide { width: auto; align-self: center; }
+/* #186 '1/4': 숫자 뒤 여백(편집 패널의 b 좌우 4px)이 끼어 1과 / 사이가 멀었음 */
+.w-step b { padding: 0; margin: 0; }
+/* #187 촬영 없이 할 때 배경 Fitty 그래픽: 아주 천천히 부드럽게 떠다님 */
+.w-mark { will-change: transform; }
+.w-mark.a { animation: wMarkA 22s ease-in-out infinite; }
+.w-mark.b { animation: wMarkB 26s ease-in-out infinite; }
+@keyframes wMarkA { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 50% { transform: translate(14px, -18px) rotate(3deg); } }
+@keyframes wMarkB { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 50% { transform: translate(-16px, 14px) rotate(-3deg); } }
+/* #188 '워치로 세는 중'도 '워치 연결됨'과 같은 강조: 보라 그라디언트 외곽선이 돌아감 (사용자 요청으로 이 칩들만 예외) */
+.w-watch-pill.live { position: relative; }
+.w-watch-pill.live::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.2px; pointer-events: none;
+  background: conic-gradient(from var(--wpa), rgba(132, 128, 248, 0) 0deg, rgba(132, 128, 248, .15) 60deg, #8480f8 150deg, #dadffc 190deg, rgba(132, 128, 248, 0) 280deg, rgba(132, 128, 248, 0) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: wpaSpin 3.2s linear infinite;
+}
+/* #189 휴식 파장: 훨씬 은은하게 */
+.w-rest .wv { background: radial-gradient(circle closest-side, rgba(132, 128, 248, 0) 80%, rgba(132, 128, 248, .05) 90%, rgba(218, 223, 252, .13) 96%, rgba(174, 181, 249, 0) 100%); }
+.w-rest .wh { opacity: .7; }
+@keyframes wWave2 { 0% { transform: scale(1); opacity: 0; } 20% { opacity: .8; } 100% { transform: scale(2.3); opacity: 0; } }
+/* #190 '다음 세트(3/3) | 12회' */
+.w-rn-vl { display: inline-block; width: 1px; height: 10px; margin: 0 8px; background: rgba(138, 143, 163, .5); vertical-align: -1px; }
+/* #191 완료 배지: 피그마 덤벨 그래픽 + 대각선 빛 유지 + 좌우로 살짝 기울며 위아래로 아주 살짝 */
+.w-fin-badge {
+  width: 140px; height: 128px; border-radius: 0; background: none; box-shadow: none;
+  filter: drop-shadow(0 4px 13.1px rgba(132, 128, 248, .4));
+}
+.w-fin-badge img { display: block; width: 100%; height: 100%; }
+.w-fin-badge::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .45) 50%, rgba(255, 255, 255, 0) 70%) 0 0 / 260% 100% no-repeat;
+  -webkit-mask: url("assets/workout/fin-dumbbell.png") center / 100% 100% no-repeat;
+  mask: url("assets/workout/fin-dumbbell.png") center / 100% 100% no-repeat;
+  animation: chipGlow 3.6s ease-in-out 1s infinite;
+}
+.w-run.fin .w-fin-badge { animation: wBadge .8s cubic-bezier(.34, 1.56, .64, 1) .15s both, wBadgeSway 5.2s ease-in-out .95s infinite; }
+@keyframes wBadgeSway {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  25% { transform: rotate(-4deg) translateY(-3px); }
+  75% { transform: rotate(4deg) translateY(2px); }
+}
+.w-fin-in { padding-top: 132px; }
+/* #193 자세 결과 카드: 오른쪽 큰 숫자 쪽 여백 시각 보정 */
+.w-fin-pose { padding-right: 16px; }
+/* #200 '1/3' 글자 간격 좁게 */
+.w-idx { letter-spacing: 0; }
+/* #201 카드 뒤 glow 절반 */
+.w-cglow { opacity: .19; }
+.w-cglow.on { opacity: .42; }
+/* #202 점 표시 삭제, 위아래 섹션 간격은 그대로 (점 6 + 위 12 = 18 → 리스트 위 18 + 18) */
+.w-dots { display: none; }
+.w-dots + .w-lists { margin-top: 36px; }
+/* #189 파장 더 은은하게 (거의 안 보일 정도) */
+.w-rest .wv { background: radial-gradient(circle closest-side, rgba(132, 128, 248, 0) 82%, rgba(132, 128, 248, .03) 91%, rgba(218, 223, 252, .07) 96%, rgba(174, 181, 249, 0) 100%); }
+.w-rest .wh { opacity: .55; }
+/* 휴식 문구: '휴식 중'(크게·semibold) / '끝나면 바로 이어서 시작해요' 두 줄 */
+.w-rest-cap { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 10px; }
+.w-rest-cap b { padding: 0; margin: 0; font-size: 20px; font-weight: 600; line-height: 26px; letter-spacing: -.4px; color: #fff; }
+.w-rest-cap span { font-size: 15px; font-weight: 600; line-height: 20px; letter-spacing: -.3px; color: #d2d6e1; }
+
+
+/* ═════════════ 코멘트 반영 (12/6 8차 · #217~#223 · #228) ═════════════ */
+/* #217 시작 버튼 높이 = 제목 + 캡션 높이 · #218 아이콘 조금 작게 · #222 반투명 대신 primary50 */
+.w-start {
+  height: 42px; bottom: 17.5px; padding: 0 16px 0 10px; gap: 3px;
+  background: #8480f8; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.w-start svg { width: 24px; height: 24px; }
+.w-start:hover { background: #8f8bfa; }
+/* #223 루틴 1개면 카드 꽉 차게, 2개 이상이면 오른쪽에 다음 카드가 보이게 */
+.w-card { width: 322px; }
+.w-car.one .w-card { width: 100%; }
+.w-car.one .w-card:last-child { margin-right: 0; }
+/* #221 맨 위 회색 그라디언트 조금 약하게 */
+.wscreen .m-sb-shade { background: linear-gradient(180deg, rgba(21, 23, 30, .92) 40%, rgba(21, 23, 30, 0)); }
+/* #228 촬영 운동 화면 위쪽: 제목까지 흐림 → 아래로 갈수록 자연스럽게 사라짐 (영상은 많이 안 가림) */
+.w-run.cam .w-run-top::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 52%, rgba(0, 0, 0, .4) 78%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0, #000 52%, rgba(0, 0, 0, .4) 78%, transparent 100%);
+}
+
+
+/* ═════════════ #229 숫자 룰렛 (운동 진행 카운트 · 워치 카운트) ═════════════ */
+.w-count .n.w-roll, .ww-count .n.w-roll {
+  display: inline-flex; background: none; -webkit-background-clip: border-box; background-clip: border-box;
+  padding-top: 0; padding-bottom: 0; margin-top: 0; margin-bottom: 0; font-variant-numeric: tabular-nums;
+  --rh: calc(var(--rlh) + var(--rpt) + var(--rpb));
+}
+.w-count .n.w-roll { --rlh: 99.792px; --rpt: 14px; --rpb: 18px; }
+.ww-count .n.w-roll { --rlh: 63px; --rpt: 6px; --rpb: 8px; }
+.w-rd { display: block; height: var(--rh); margin: calc(var(--rpt) * -1) 0 calc(var(--rpb) * -1); overflow: hidden; }
+.w-rs { display: block; transform: translateY(calc(var(--k, 0) * var(--rh) * -1)); transition: transform .62s cubic-bezier(.22, 1.2, .36, 1); }
+.w-rs.snap { transition: none; }
+.w-rs i {
+  display: block; box-sizing: border-box; height: var(--rh); padding: var(--rpt) 0 var(--rpb); line-height: var(--rlh);
+  font-style: normal; text-align: center; color: transparent;
+  background-image: linear-gradient(180deg, #fff 0%, #dadffc 100%); -webkit-background-clip: text; background-clip: text;
+}
+.w-count.pop .n.w-roll { animation: none; }
+
+/* 운동 종류 진행도 바 (운동명 위) */
+.w-prog { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.w-prog-seg { flex: 1; display: flex; gap: 4px; }
+.w-prog-seg i { flex: 1; height: 5px; border-radius: 100px; background: rgba(255, 255, 255, .18); overflow: hidden; transition: background-color .4s; }
+.w-prog-seg i.cur { background: rgba(174, 181, 249, .38); }
+.w-prog-seg u { display: block; width: 0; height: 100%; border-radius: 100px; background: linear-gradient(90deg, #7570fd, #aeb5f9); transition: width .6s var(--ease); }
+.w-prog small { flex: none; font-family: "Oswald", sans-serif; font-size: 14px; line-height: 18px; color: #8a8fa3; font-variant-numeric: tabular-nums; }
+.w-prog small em { font-style: normal; color: #fff; }
+.wscreen .w-prog small em, .w-prog small em { padding: 0; margin: 0; }
+
+/* ═════════════ #239 쉬는 중 워치 화면 ═════════════
+   휴대폰의 쉬는 화면과 같은 보라 톤: 남은 시간 + 화면 테두리를 따라 줄어드는 링 + 다음 세트, +10 / 바로 시작 */
+.ww-rest { position: absolute; inset: 0; z-index: 3; border-radius: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  background: radial-gradient(120% 70% at 50% 0%, rgba(108, 102, 242, .55), rgba(108, 102, 242, 0) 70%), radial-gradient(90% 60% at 50% 100%, rgba(60, 57, 135, .7), rgba(60, 57, 135, 0)), #14132b;
+  opacity: 0; visibility: hidden; transform: scale(1.04); transition: opacity .45s var(--ease), transform .55s var(--ease), visibility 0s .45s; }
+.w-watch.resting .ww-rest { opacity: 1; visibility: visible; transform: none; transition: opacity .45s var(--ease), transform .55s var(--ease); }
+.w-watch.resting .ww-name, .w-watch.resting .ww-time, .w-watch.resting .ww-mid, .w-watch.resting .ww-btns { opacity: 0; }
+.ww-ring { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ww-ring rect { fill: none; stroke-width: 4; }
+.ww-ring .tr { stroke: rgba(174, 181, 249, .14); }
+.ww-ring .bar { stroke: url(#wwRingG); stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--wr, 1)); filter: drop-shadow(0 0 4px rgba(132, 128, 248, .7)); }
+.ww-rest-k { margin-top: -14px; padding: 3px 9px; border-radius: 100px; background: rgba(132, 128, 248, .3); color: #dadffc; font-size: 12px; font-weight: 600; line-height: 16px; }
+.ww-rest-t { margin: 2px 0 0; font-family: "Oswald", sans-serif; font-size: 50px; font-weight: 300; line-height: 60px; letter-spacing: -.5px;
+  background: linear-gradient(180deg, #fff 0%, #dadffc 100%); -webkit-background-clip: text; background-clip: text; color: transparent; font-variant-numeric: tabular-nums; }
+.ww-rest-n { max-width: 140px; color: #bfc6d4; font-size: 12px; font-weight: 500; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ww-rest-btns { position: absolute; left: 0; right: 0; bottom: 16px; display: flex; justify-content: center; gap: 8px; }
+.ww-rest-btns button { width: 56px; height: 36px; border: 0; border-radius: 100px; display: grid; place-items: center; color: #fff; font: 600 14px/1 "Pretendard", sans-serif; cursor: pointer; }
+.ww-r-add { background: rgba(255, 255, 255, .14); }
+.ww-r-go { background: linear-gradient(160deg, #9a96ff, #6f69f5); box-shadow: 0 4px 12px rgba(108, 102, 242, .5); }
+.w-watch.resting .ww-rest > * { animation: rise .6s var(--ease) both; }
+.w-watch.resting .ww-rest > :nth-child(3) { animation-delay: .05s; } .w-watch.resting .ww-rest > :nth-child(4) { animation-delay: .1s; } .w-watch.resting .ww-rest > :nth-child(5) { animation-delay: .15s; }
+.w-watch.resting .ww-ring { animation: none; }
+
+/* 휴식 중 워치: 바로 시작(플레이) 아이콘 크게 */
+.ww-r-go svg { width: 28px; height: 28px; }
+
+/* +10 버튼 숫자는 Oswald (워치 · 휴대폰 휴식 화면, '초'는 Pretendard) */
+.ww-rest-btns button.ww-r-add { font-family: "Oswald", "Pretendard", sans-serif; font-weight: 500; font-size: 17px; }
+.w-rest-sub .w-btn[data-wrest-add] { font-family: "Oswald", "Pretendard", sans-serif; font-weight: 500; font-size: 16px; }
+
+/* 휴식 중 워치: '휴식 중 · 시간 · 다음 세트' 묶음을 위로 */
+.ww-rest > .ww-rest-k, .ww-rest > .ww-rest-t, .ww-rest > .ww-rest-n { position: relative; top: -10px; }
+
+/* 휴식 중 워치 버튼 = 운동 중 워치 버튼(■ · ✓)과 같은 모양: 52px 원 2개, 같은 위치·간격·색 */
+.ww-rest-btns { top: 158px; bottom: auto; gap: 10px; }
+.ww-rest-btns button { width: 52px; height: 52px; border-radius: 50%; }
+.ww-rest-btns button.ww-r-add { background: #373e4e; font-size: 18px; }
+.ww-rest-btns button.ww-r-go { background: #8480f8; box-shadow: 0 4px 13px rgba(132, 128, 248, .4); }
+
+/* 중간 종료 워치: '회'는 숫자보다 작게 */
+.w-watch.quit .ww-count .of { margin-left: 3px; font-family: "Pretendard", sans-serif; font-size: 22px; font-weight: 600; }
+
+/* 운동 중 자막: 수업 피드백 한 줄 (1세트 위) + 해당 부위 강조 점 */
+.w-say {
+  position: absolute; left: 50%; bottom: calc(100% + 12px); transform: translateX(-50%); margin: 0; padding: 11px 20px; border-radius: 16px; white-space: nowrap;
+  background: rgba(34, 38, 49, .78); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  color: #fff; font-size: 20px; font-weight: 600; line-height: 26px; letter-spacing: -.4px;
+}
+.w-say em { font-style: normal; color: #aeb5f9; }
+.w-j.hi { width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: rgba(132, 128, 248, .32); }
+.w-j.hi::after { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: #8b87fd; box-shadow: 0 0 12px rgba(139, 135, 253, .9); }
+
+/* 렉 줄이기: 크게 흐린 장식은 별도 층에 한 번만 그리고 위치·크기만 움직임 */
+.w-cglow > i, .w-rest .bl, .w-frame-glow, .w-rest .wv, .w-mark { will-change: transform; backface-visibility: hidden; }
+
+/* 반복 영상이 있는 운동: 사진 대신 영상, 떠다니는 확대는 끔 */
+.w-run-bg video { position: absolute; left: 50%; bottom: 0; height: 100%; width: auto; max-width: none; aspect-ratio: 3 / 4; object-fit: cover; display: block; transform: translateX(-50%); }
+.w-run.cam.vclip .w-run-bg, .w-run.cam.vclip .w-joints { animation: none; }
+.w-run-bg video { transform-origin: 50% 100%; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 110px); mask-image: linear-gradient(180deg, transparent 0, #000 110px); }

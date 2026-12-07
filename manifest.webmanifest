@@ -1,0 +1,1 @@
+{"name": "Fitty", "short_name": "Fitty", "display": "standalone", "orientation": "portrait", "start_url": "./", "scope": "./", "background_color": "#101010", "theme_color": "#101010", "icons": [{"src": "icon-180.png", "sizes": "180x180", "type": "image/png"}]}
