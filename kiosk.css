@@ -22,13 +22,9 @@ body.kiosk .w-car { scroll-snap-type: none !important; scroll-behavior: auto !im
 body.kiosk .w-lists { transition: none !important; }
 body.kiosk .w-track, body.kiosk .w-card { will-change: transform; }
 body.kiosk .dragging .w-cglow > i, body.kiosk .dragging .w-start, body.kiosk .dragging .w-card::after, body.kiosk .dragging .w-card * { animation-play-state: paused !important; }
-/* 상태바 뒤까지: 창을 화면 전체 높이(100vh)로 늘려야 아이폰이 아래 47을 비우지 않음 */
-@media (display-mode: standalone) {
-  html { height: 100vh; min-height: calc(100% + env(safe-area-inset-top)); }
-  html, body.kiosk { position: static; }
-  body.kiosk { height: 100vh; }
-  body.kiosk .view.active { bottom: auto !important; height: 100vh !important; }
-}
+/* 상태바 뒤까지: 창 높이를 화면 높이로 고정 (아이폰이 알려주는 창 높이가 47 짧아도 아래까지 그림) */
+html:has(body.kiosk.phone), body.kiosk.phone { height: var(--sh) !important; bottom: auto !important; }
+body.kiosk.phone .view.active { bottom: auto !important; height: var(--sh) !important; }
 body.kiosk.phone .view.active { justify-content: flex-start !important; }
 /* 아래 버튼 뒤의 흐림 영역에서도 스크롤되게 (버튼만 눌림) */
 body.kiosk .dt-cta { pointer-events: none; }

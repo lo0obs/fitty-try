@@ -1,23 +1,20 @@
 /* 관객 체험용: 화면 크기 맞춤 · 1분 동안 터치가 없으면 처음 화면으로 · 촬영 안내에서 뒤로 = 홈 */
 (() => {
-  // 아이폰 홈 화면 앱: 상태바(노치) 뒤까지 화면을 채움(black-translucent). 디자인 390×844 가 1:1 로 맞음.
-  // · 창이 844보다 짧게 잡히면 아래가 잘리지 않게 디자인 높이를 줄임 (--h)
-  // · 예전에 추가한 아이콘(상태바 아래에서 시작, 위쪽 안전영역 0)은 전처럼 47 위로 올림
-  const probe = document.createElement('div');
-  probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:env(safe-area-inset-top);visibility:hidden';
-  document.body.appendChild(probe);
+  // 아이폰 홈 화면 앱: 화면 전체(상태바 뒤까지)를 씀. 아이폰이 창 높이를 상태바만큼 작게(797) 알려주는 경우가 있어
+  // 창 높이 대신 화면 높이(screen.height = 844)를 그대로 씀 → 디자인 390×844 가 맨 위부터 1:1
   const fitK = () => {
-    const w = innerWidth / 390, ratio = innerHeight / w;
-    const phone = !!navigator.standalone && ratio > 760 && ratio < 870;
-    const under = phone && ratio < 835 && probe.offsetHeight < 20;
-    const k = phone ? w : Math.min(w, innerHeight / 844);
+    const scr = window.screen, sw = Math.min(scr.width, scr.height), sh = Math.max(scr.width, scr.height); // app.js 의 screen 변수와 겹치지 않게
+    const phone = !!navigator.standalone && Math.abs(sw - innerWidth) < 4 && sh / sw > 1.9;
+    const w = innerWidth / 390, k = phone ? w : Math.min(w, innerHeight / 844);
     const st = document.documentElement.style;
     st.setProperty('--k', k.toFixed(4));
-    st.setProperty('--h', `${phone && !under ? Math.round(Math.min(844, ratio)) : 844}px`);
-    st.setProperty('--up', under ? `${Math.round(844 * k - innerHeight)}px` : '0px');
-    document.body.classList.toggle('under', under);
-    document.body.classList.toggle('phone', phone && !under);
+    st.setProperty('--h', `${phone ? Math.round(sh / k) : 844}px`);
+    st.setProperty('--sh', phone ? `${sh}px` : '100%');
+    st.setProperty('--up', '0px');
+    document.body.classList.remove('under');
+    document.body.classList.toggle('phone', phone);
   };
+  setTimeout(fitK, 300); setTimeout(fitK, 1200);
   addEventListener('resize', fitK);
   fitK();
 
@@ -161,6 +158,66 @@
     if (dx > 60) { from = null; goBack(); }
   }, { capture: true, passive: false });
   addEventListener('touchend', () => { from = null; }, { capture: true, passive: true });
+
+  // 위아래 스크롤: 아이폰의 기본 스크롤이 이 화면 구성에서 동작하지 않아, 손가락을 직접 따라가고 놓으면 관성으로 흐름
+  const canY = (el) => el.scrollHeight > el.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(el).overflowY);
+  const scrollerAt = (x, y) => {
+    // 손가락 아래에 겹쳐 있는 것들(탭바·버튼 뒤 포함)에서, 보이는 화면의 스크롤 영역을 찾음
+    for (const hit of document.elementsFromPoint(x, y)) {
+      for (let el = hit; el && el !== document.body; el = el.parentElement) {
+        if (el.closest('.view.active') && canY(el)) return el;
+      }
+    }
+    return null;
+  };
+  let sc = null, fling = 0, noClick = 0;
+  addEventListener('touchstart', (e) => {
+    if (fling) { cancelAnimationFrame(fling); fling = 0; noClick = performance.now() + 400; } // 흐르는 중에 대면 멈추기만
+    const t = e.touches[0], el = e.touches.length === 1 ? scrollerAt(t.clientX, t.clientY) : null;
+    sc = el && { el, x: t.clientX, y: t.clientY, ly: t.clientY, lt: e.timeStamp, pos: el.scrollTop, v: 0, on: false };
+  }, { capture: true, passive: true });
+  addEventListener('touchmove', (e) => {
+    if (!sc) return;
+    const t = e.touches[0], dx = t.clientX - sc.x, dy = t.clientY - sc.y;
+    if (!sc.on) {
+      const a = axis(dx, dy);
+      if (a === 'x') { sc = null; return; }
+      if (Math.abs(dy) >= Math.abs(dx) && e.cancelable) e.preventDefault();
+      if (!a) return;
+      sc.on = true; sc.ly = t.clientY; sc.lt = e.timeStamp; sc.pos = sc.el.scrollTop;
+      sc.el.style.scrollBehavior = 'auto';
+      return;
+    }
+    if (e.cancelable) e.preventDefault();
+    const k = parseFloat(document.documentElement.style.getPropertyValue('--k')) || 1;
+    const d = (sc.ly - t.clientY) / k, dt = Math.max(1, e.timeStamp - sc.lt);
+    sc.v = sc.v * .3 + (d / dt) * .7; // px/ms
+    sc.ly = t.clientY; sc.lt = e.timeStamp;
+    sc.pos = Math.max(0, Math.min(sc.el.scrollHeight - sc.el.clientHeight, sc.pos + d));
+    sc.el.scrollTop = sc.pos;
+  }, { capture: true, passive: false });
+  const release = (e) => {
+    const d = sc;
+    sc = null;
+    if (!d || !d.on) return;
+    noClick = performance.now() + 100; // 스크롤하다 뗀 것은 누름이 아님
+    let v = e.timeStamp - d.lt > 80 ? 0 : Math.max(-4, Math.min(4, d.v)), pos = d.pos, last = performance.now();
+    const step = (now) => {
+      const dt = Math.min(48, Math.max(0, now - last));
+      last = now;
+      v *= Math.pow(.998, dt);
+      const max = d.el.scrollHeight - d.el.clientHeight;
+      pos = Math.max(0, Math.min(max, pos + v * dt));
+      d.el.scrollTop = pos;
+      fling = Math.abs(v) > .02 && pos > 0 && pos < max ? requestAnimationFrame(step) : 0;
+    };
+    if (Math.abs(v) > .05) fling = requestAnimationFrame(step);
+  };
+  addEventListener('touchend', release, { capture: true, passive: true });
+  addEventListener('touchcancel', release, { capture: true, passive: true });
+  addEventListener('click', (e) => {
+    if (e.isTrusted && performance.now() < noClick) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
 
   document.addEventListener('contextmenu', (e) => e.preventDefault());
   document.addEventListener('gesturestart', (e) => e.preventDefault()); // 두 손가락 확대 막기
