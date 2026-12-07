@@ -50,7 +50,7 @@
     }
     return false;
   };
-  // 루틴 카드 넘기기: 아이폰의 가로 스크롤에 맡기지 않고 손가락을 직접 따라감
+  // 루틴 카드 넘기기 (카드와 그 아래 운동 목록 어디를 밀어도): 아이폰의 가로 스크롤에 맡기지 않고 손가락을 직접 따라감
   let drag = null;
   const carAt = (t) => {
     const car = document.querySelector('#viewWorkout.active .w-car');
@@ -58,7 +58,8 @@
     if (!car || sc.matches('.w-introing, .w-running')) return null;
     const r = car.getBoundingClientRect(), card = car.querySelector('.w-card');
     const c = card && card.getBoundingClientRect();
-    return c && t.clientY >= c.top && t.clientY <= c.bottom && t.clientX >= r.left && t.clientX <= r.right ? car : null;
+    const under = document.elementFromPoint(t.clientX, t.clientY);
+    return c && t.clientY >= c.top && t.clientX >= r.left && t.clientX <= r.right && !(under && under.closest('.tabbar')) ? car : null;
   };
   addEventListener('touchstart', (e) => {
     const t = e.touches[0], car = e.touches.length === 1 ? carAt(t) : null;
