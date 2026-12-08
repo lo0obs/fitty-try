@@ -1,15 +1,16 @@
 /* 관객 체험용: 화면 크기 맞춤 · 1분 동안 터치가 없으면 처음 화면으로 · 촬영 안내에서 뒤로 = 홈 */
 (() => {
   // 아이폰 홈 화면 앱: 화면 전체(상태바 뒤까지)를 씀. 아이폰이 창 높이를 상태바만큼 작게(797) 알려주는 경우가 있어
-  // 창 높이 대신 화면 높이(screen.height = 844)를 그대로 씀 → 디자인 390×844 가 맨 위부터 1:1
+  // 맨 위(상태바 뒤)부터 그리되, 아래는 창 높이까지만 보임
   const fitK = () => {
     const scr = window.screen, sw = Math.min(scr.width, scr.height), sh = Math.max(scr.width, scr.height); // app.js 의 screen 변수와 겹치지 않게
     const phone = !!navigator.standalone && Math.abs(sw - innerWidth) < 4 && sh / sw > 1.9;
     const w = innerWidth / 390, k = phone ? w : Math.min(w, innerHeight / 844);
     const st = document.documentElement.style;
     st.setProperty('--k', k.toFixed(4));
-    st.setProperty('--h', `${phone ? Math.round(sh / k) : 844}px`);
-    st.setProperty('--sh', phone ? `${sh}px` : '100%');
+    // 아이폰이 실제로 그리는 곳은 창 높이(797)까지 → 디자인 높이를 창에 맞추되, 아래 홈 표시줄 여백(34)은 창 밖으로 조금(14) 내보내 탭바가 바닥에 붙게
+    st.setProperty('--h', `${phone ? Math.round(innerHeight / k) + 14 : 844}px`);
+    st.setProperty('--sh', phone ? `${innerHeight}px` : '100%');
     st.setProperty('--up', '0px');
     document.body.classList.remove('under');
     document.body.classList.toggle('phone', phone);
